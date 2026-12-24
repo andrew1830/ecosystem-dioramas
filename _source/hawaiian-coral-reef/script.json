@@ -3,7 +3,13 @@
   "humu": "The humuhumunukunukuāpuaʻa is Hawaii’s state fish. Chased into a crevice, it raises a spine. A smaller one locks it upright, like a trigger.",
   "uhu": "Hear that crunch? Parrotfish scrape algae off dead coral, grind up the rock, and pass it as sand. Hawaii’s white beaches are partly their work.",
   "shark": "Many sharks must swim to breathe. The whitetip reef shark can lie still, pumping water over its gills. It rests by day, and hunts at night.",
-  "honu": "This turtle has come to be cleaned. It holds still while yellow tangs graze the algae off its shell. A smoother shell makes for easier swimming."
+  "honu": "This turtle has come to be cleaned. It holds still while yellow tangs graze the algae off its shell. A smoother shell makes for easier swimming.",
+  "idol": "The Moorish idol is the last of its family. The others are known only from fossils, found in Italian rock about fifty million years old.",
+  "tang": "By day, a yellow tang is hard to miss. After dark, the yellow turns dull and gray, and a white line appears along its side.",
+  "urchin": "This urchin’s spines work like chalk. In Hawaii, people once wrote with them, on slate and on black lava. Hence the name, slate pencil urchin.",
+  "worm": "Each pair of little trees is a single worm. The trees are its gills, and they carry eyes. When a shadow passes, the worm is gone.",
+  "coral": "Coral is not a plant. It is thousands of tiny animals, each with a ring of stinging tentacles. Algae inside them make most of their food.",
+  "lava": "This reef grows on lava. After a flow cools, young corals drift in and settle. On open coasts, the coral can return in about twenty years."
  },
  "cues": {
   "humu": [
@@ -29,6 +35,40 @@
    2.84,
    7.24,
    10.09
+  ],
+  "idol": [
+   0,
+   3.37,
+   9.65
+  ],
+  "tang": [
+   0,
+   3.16,
+   8.71
+  ],
+  "urchin": [
+   0,
+   2.88,
+   7.97,
+   10.65
+  ],
+  "worm": [
+   0,
+   3.43,
+   6.94,
+   9.61
+  ],
+  "coral": [
+   0,
+   2.15,
+   7.44,
+   10.61
+  ],
+  "lava": [
+   0,
+   2.67,
+   6.66,
+   10.82
   ]
  }
 }

@@ -1,7 +1,7 @@
 """Joins the parts into scene.json and scene.bin.gz. Vertices are put in a space-filling order and stored as
 differences, one byte plane at a time, which makes the file about a third smaller."""
 import numpy as np, json, gzip, os
-MODS=['reef','corals','fish','shark','turtle'];blob=bytearray();hd={};meta={};tot=0
+MODS=['reef','corals','fish','fish2','shark','turtle','macro'];blob=bytearray();hd={};meta={};tot=0
 def put(a):
     while len(blob)%4:blob.append(0)
     o=len(blob);blob.extend(a.tobytes());return o
@@ -13,6 +13,8 @@ def morton(q):
     for b in range(10):
         for c in range(3):r|=((q[:,c]>>np.uint64(b))&np.uint64(1))<<np.uint64(3*b+c)
     return r
+# close-up models replace a few of the ordinary corals and worms: those are left out here
+CLEAR=json.load(open('parts/macro.json'))['meta']['clear'] if os.path.exists('parts/macro.json') else []
 for mod in MODS:
     if not os.path.exists(f'parts/{mod}.npz'):print('missing',mod);continue
     Z=np.load(f'parts/{mod}.npz');J=json.load(open(f'parts/{mod}.json'));meta.update(J['meta']);names=list(dict.fromkeys(k.split('|')[0] for k in Z.files))
@@ -24,7 +26,9 @@ for mod in MODS:
         if f'{k}|uv' in Z.files:d['uv']=put(planes(np.round(np.clip(g('uv'),0,1)*32767)[od],2))
         hd[k]=d
     for k,v in J['inst'].items():
+        m=len(v);v=[q for q in v if mod=='macro' or not any(c[0]==k and np.linalg.norm(np.array(q[:3])-c[1:4])<c[4] for c in CLEAR)]
+        if len(v)<m:print('left out',m-len(v),k)
         a=np.round(np.array(v,np.float32)*4096)/4096;hd['i_'+k]=dict(n=len(a),o=put(a.astype(np.float32)))
         if k in hd:tot+=hd[k]['f']//3*len(a)
 tot+=sum(v['f']//3 for k,v in hd.items() if 'f' in v and 'i_'+k not in hd)
-hd['meta']=meta;open('scene.json','w').write(json.dumps(hd,separators=(',',':')));z=gzip.compress(bytes(blob),9);open('scene.bin.gz','wb').write(z);print('MB',round(len(z)/1e6,2),'raw',round(len(blob)/1e6,1),'triangles drawn',tot)
+meta.pop('clear',None);hd['meta']=meta;open('scene.json','w').write(json.dumps(hd,separators=(',',':')));z=gzip.compress(bytes(blob),9);open('scene.bin.gz','wb').write(z);print('MB',round(len(z)/1e6,2),'raw',round(len(blob)/1e6,1),'triangles drawn',tot)

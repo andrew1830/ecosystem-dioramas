@@ -1,71 +1,15 @@
-"""The reef triggerfish and spectacled parrotfish in full detail, and the small fish that fill the water.
-Fish face +x, up is +y, length 1 from snout to tail tip."""
-from common import *
-import cv2
-from scipy.interpolate import PchipInterpolator, splprep, splev
-from scipy.spatial import Delaunay
+"""The reef triggerfish and spectacled parrotfish in full detail, and the small fish that fill the water."""
+from fishkit import *
 rng=np.random.default_rng(17)
-AW,AH=2048,816;ATL=np.zeros((AH,AW,4),np.float32);ATL[...,3]=.75
+AW,AH=1480,816;ATL=np.zeros((AH,AW,4),np.float32);ATL[...,3]=.75
 HW,HH=2048,1888;HERO=np.zeros((HH,HW,4),np.float32);HERO[...,3]=.75 # the two close-up fish get their own, larger sheet
-SS=2 # paint at twice the size, then shrink
-def curve(P,n=90,closed=False):
-    P=np.array(P,float)
-    if closed:P=np.vstack([P,P[:1]])
-    t,_=splprep(P.T,s=0,per=closed,k=min(3,len(P)-1));return np.array(splev(np.linspace(0,1,n),t)).T
-class Paint:
-    """a canvas addressed in fish units: u back from the snout, v up"""
-    def __init__(s,rect,u0,u1,v0,v1,hero=False):
-        s.rect=rect;s.T,s.tw,s.th=(HERO,HW,HH) if hero else (ATL,AW,AH);s.b=(u0,u1,v0,v1);x,y,w,h=rect;s.w,s.h=w*SS,h*SS;s.C=np.zeros((s.h,s.w,3),np.float32);s.H=np.zeros((s.h,s.w),np.float32)
-        s.U,s.V=np.meshgrid(u0+(np.arange(s.w)+.5)/s.w*(u1-u0),v1-(np.arange(s.h)+.5)/s.h*(v1-v0));s.k=s.w/(u1-u0)
-    def px(s,P):u0,u1,v0,v1=s.b;P=np.asarray(P,float);return np.stack([(P[:,0]-u0)/(u1-u0)*s.w,(v1-P[:,1])/(v1-v0)*s.h],1)
-    def mask(s,P,soft=0,smooth=True,closed=True):
-        Q=curve(P,160,True) if smooth else np.asarray(P,float);m=np.zeros((s.h,s.w),np.uint8);cv2.fillPoly(m,[np.int32(np.round(s.px(Q)*16))],255,cv2.LINE_AA,4);return s.blur(m,soft)
-    def line(s,P,wd,soft=0,smooth=True,taper=False):
-        Q=curve(P,120) if smooth and len(P)>2 else np.asarray(P,float);q=s.px(Q);m=np.zeros((s.h,s.w),np.uint8)
-        for i in range(len(q)-1):
-            t=i/(len(q)-1);w=wd*(1-abs(2*t-1)**4*.7 if taper else 1);cv2.line(m,tuple(np.int32(q[i]*16)),tuple(np.int32(q[i+1]*16)),255,max(1,int(round(w*s.k))),cv2.LINE_AA,4)
-        return s.blur(m,soft)
-    def blur(s,m,soft):
-        m=m.astype(np.float32)/255;return cv2.GaussianBlur(m,(0,0),soft*s.k) if soft>0 else m
-    def put(s,col,m,op=1):
-        c=hexc(col) if isinstance(col,str) else np.asarray(col);m=(np.clip(m,0,1)*op)[...,None];s.C=s.C*(1-m)+c*m
-    def noise(s,f,o=3,sd=0.,fy=None):
-        q=np.stack([s.U.ravel()*f+sd,s.V.ravel()*(fy or f),np.full(s.U.size,sd*.7)],1);return nz(q,1.,o,0.).reshape(s.U.shape).astype(np.float32)
-    def done(s):
-        x,y,w,h=s.rect;c=cv2.resize(np.clip(s.C,0,1),(w,h),interpolation=cv2.INTER_AREA);a=cv2.resize(s.H,(w,h),interpolation=cv2.INTER_AREA);s.T[y:y+h,x:x+w,:3]=c;s.T[y:y+h,x:x+w,3]=.75+.25*np.clip(a,-1,1)
-    def uv(s,u,v):
-        u0,u1,v0,v1=s.b;x,y,w,h=s.rect;return np.stack([(x+(u-u0)/(u1-u0)*w)/s.tw,(y+(v1-v)/(v1-v0)*h)/s.th],1)
-def pick(P):
-    P=np.array(P,float);P=P[np.argsort(P[:,0])];_,i=np.unique(P[:,0],return_index=True);return PchipInterpolator(P[i,0],P[i,1])
-def ringbody(top,bot,wid,u,K,pw,bump=None):
-    """a body from its outline, its half-width and how lens-like it is"""
-    a=np.arange(K)/K*2*np.pi;V=[]
-    for x in u:
-        t,b,w=top(x),bot(x),wid(x);yc,h=(t+b)/2,(t-b)/2;s,c=np.sin(a),np.cos(a);V.append(np.stack([np.full(K,x),yc+h*np.sign(s)*np.abs(s)**.94,w*np.sign(c)*np.abs(c)**pw],1))
-    V=np.concatenate(V)
-    if bump:V=bump(V)
-    n=len(u);F=tube(n,K);e0,e1=len(V),len(V)+1;V=np.vstack([V,V[:K].mean(0),V[-K:].mean(0)]);j=np.arange(K);k=(j+1)%K;F=np.concatenate([F,np.stack([np.full(K,e0),k,j],1),np.stack([np.full(K,e1),(n-1)*K+j,(n-1)*K+k],1)])
-    N=normals(V,F);c=V-np.array([0,0,0])
-    if (N*np.stack([V[:,0]*0,V[:,1]-(top(np.clip(V[:,0],u[0],u[-1]))+bot(np.clip(V[:,0],u[0],u[-1])))/2,V[:,2]],1)).sum()<0:F=F[:,::-1];N=-N
-    return V,N,F
-def flip(V,N,F):
-    """paint space runs snout to tail; the model faces +x"""
-    V=V*[-1,1,1];N=N*[-1,1,1];return V,N,F[:,::-1]
-def fin(B,T_,n,m,col,op,typ,lift=None,both=False):
-    """a membrane between a base curve and an edge curve. aX: along the base, out along the ray, kind, opacity"""
-    B=curve(B,n);T_=curve(T_,n);V=[];X=[];C=[]
-    for i in range(n):
-        for j in range(m):
-            t=j/(m-1);p=B[i]*(1-t)+T_[i]*t;V.append([p[0],p[1],0 if lift is None else lift(i/(n-1),t)]);X.append([i/(n-1),t,typ,op(i/(n-1),t)]);C.append(col(i/(n-1),t))
-    V=np.array(V);F=gridF(n,m);return V,normals(V,F),np.array(C),F,np.array(X)
-lerp=lambda a,b,t:np.asarray(a)*(1-t)+np.asarray(b)*t
 # ================= humuhumunukunukuapuaa, Rhinecanthus rectangulus =================
 def Hq(P,s0=(50,190),ang=8.3,L=1005):
     a=math.radians(ang);P=np.array(P,float)-s0;return np.stack([(P[:,0]*math.cos(a)+P[:,1]*math.sin(a))/L,(P[:,0]*math.sin(a)-P[:,1]*math.cos(a))/L],1)
 def humu():
     top=Hq([(48,186),(56,166),(72,150),(120,126),(200,90),(260,60),(300,46),(350,39),(420,41),(540,58),(620,80),(700,128),(780,198),(835,250),(866,274)]);bot=Hq([(48,196),(54,214),(70,232),(100,252),(180,305),(260,345),(350,372),(430,383),(520,387),(620,380),(700,368),(770,346),(830,340),(860,344)])
     T,B=pick(top),pick(bot);W=pick([(0,.012),(.02,.022),(.06,.030),(.14,.043),(.26,.060),(.40,.066),(.55,.057),(.68,.036),(.76,.022),(.82,.017)])
-    P=Paint((0,0,2048,940),-.012,.835,-.205,.185,True);U,V=P.U,P.V;n=P.noise(9);nf=P.noise(38,3,5.)
+    P=Paint((0,0,2048,940),-.012,.835,-.205,.185,HERO);U,V=P.U,P.V;n=P.noise(9);nf=P.noise(38,3,5.)
     P.C[:]=hexc('#dccfd6');P.put('#d9a873',sm(-.02,.075,V-.02+.10*(U-.12)));P.put('#b98658',sm(.03,.12,V)*sm(.30,.10,U),.75);P.put('#f4f6fa',sm(-.015,-.075,V));P.put('#cfe2ea',sm(-.10,-.17,V),.55)
     back=P.mask(Hq([(330,20),(338,100),(352,150),(380,172),(430,205),(520,243),(600,288),(690,335),(770,340),(880,350),(880,240),(760,150),(620,40),(420,10)]),.002)
     P.put('#f0a322',back);P.put('#ffd93c',back*sm(.36,.26,U)*sm(.02,.12,V),.95);P.put('#b8703c',back*sm(.40,.66,U+.5*V),.85);P.put('#8a5a52',back*sm(.055,.0,T(np.clip(U,0,.82))-V)*sm(.34,.55,U),.7);P.put('#e98f10',back*sm(.10,-.02,V)*sm(.38,.55,U)*sm(.74,.6,U),.7)
@@ -109,7 +53,7 @@ def Uq(P,s0=(8,300),ang=2.0,L=1062):return Hq(P,s0,ang,L)
 def uhu():
     top=Uq([(8,286),(14,262),(28,240),(48,220),(80,200),(120,180),(170,157),(235,136),(310,128),(400,133),(500,152),(600,183),(700,222),(760,246),(800,254),(850,250)]);bot=Uq([(8,306),(16,334),(34,352),(70,372),(130,398),(215,424),(300,438),(400,447),(500,446),(600,436),(700,408),(770,386),(820,380),(866,384)])
     T,B=pick(top),pick(bot);W=pick([(0,.022),(.02,.042),(.06,.058),(.13,.070),(.24,.079),(.38,.082),(.52,.072),(.66,.046),(.76,.027),(.82,.021)])
-    P=Paint((0,948,2048,940),-.012,.835,-.180,.180,True);U,V=P.U,P.V;n=P.noise(8,4,2.);nf=P.noise(46,3,9.);tp=T(np.clip(U,0,.82));bt=B(np.clip(U,0,.82));h=(V-bt)/(tp-bt+1e-6)
+    P=Paint((0,948,2048,940),-.012,.835,-.180,.180,HERO);U,V=P.U,P.V;n=P.noise(8,4,2.);nf=P.noise(46,3,9.);tp=T(np.clip(U,0,.82));bt=B(np.clip(U,0,.82));h=(V-bt)/(tp-bt+1e-6)
     P.C[:]=hexc('#2a90ae');P.put('#1b6d92',sm(.55,.10,h),.75);P.put('#31b9cf',sm(.45,.80,U)*sm(.1,.5,h),.75);P.put('#6c668f',sm(.40,.17,U+.10*(h-.5)+.06*n),.90);P.put('#85647a',sm(.30,.10,np.hypot((U-.19)*1.0,(h-.72)*.22))*.75);P.put('#5b6fa8',sm(.30,.0,h)*sm(.36,.2,U),.7);P.put('#caa04a',sm(.16,.02,h)*sm(.28,.36,U)*sm(.58,.46,U),.7)
     # overlapping scales, free edge toward the tail
     sx,sy=.0268,.0262;rot=.10;X=(U*math.cos(rot)+V*math.sin(rot))/sx;Y=(-U*math.sin(rot)+V*math.cos(rot))/sy;best=np.full(U.shape,1e9,np.float32);ed=np.zeros(U.shape,np.float32)
@@ -163,7 +107,7 @@ def inflate(name,poly,thick,rect,paint,n=34,L=None,s0=None,wave=None):
     dist=lambda q:np.array([cv2.pointPolygonTest(c,(float(a*4096),float(b*4096)),True)/4096 for a,b in q]);G=G[dist(G)>h*.55];Q=np.vstack([Bq,G]);D=Delaunay(Q).simplices;D=D[dist(Q[D].mean(1))>1e-5]
     e1,e2=Q[D[:,1]]-Q[D[:,0]],Q[D[:,2]]-Q[D[:,0]];ar=e1[:,0]*e2[:,1]-e1[:,1]*e2[:,0];D=D[np.abs(ar)>1e-8];ar=ar[np.abs(ar)>1e-8];D[ar<0]=D[ar<0][:,::-1]
     m=len(Bq);dd=np.clip(dist(Q),0,None);z=thick(Q[:,0],Q[:,1])*np.sqrt(np.clip(dd/.05,0,1))+.0032*np.clip(dd/.012,0,1);z[:m]=0;nq=len(Q);b=np.r_[np.arange(m),np.arange(nq-m)+nq];Vv=np.vstack([np.column_stack([Q,z]),np.column_stack([Q[m:],-z[m:]])]);F=np.vstack([D,b[D][:,::-1]])
-    v0,v1=lo[1]-.02,hi[1]+.02;Pq=Paint(rect,-.02,hi[0]+.02,v0,v1);paint(Pq);Pq.done();uv=Pq.uv(Vv[:,0],Vv[:,1]);s=np.clip((Vv[:,0]-.35)/.65,0,1);N=normals(Vv,F)
+    v0,v1=lo[1]-.02,hi[1]+.02;Pq=Paint(rect,-.02,hi[0]+.02,v0,v1,ATL);paint(Pq);Pq.done();uv=Pq.uv(Vv[:,0],Vv[:,1]);s=np.clip((Vv[:,0]-.35)/.65,0,1);N=normals(Vv,F)
     e=np.roll(Bq,-1,0)-np.roll(Bq,1,0);o=unit(np.column_stack([e[:,1],-e[:,0],e[:,0]*0]));sg=np.sign((o[:,:2]*(Bq-Bq.mean(0))).sum(1).mean());N[:m]=o*sg;bad=np.linalg.norm(N,axis=1)<.5;N[bad]=[0,0,1];Vv,N,F=flip(Vv,N,F);pack(name,Vv,N,[1,1,1],F,np.stack([s,s*0,s*0,s*0+1],1),uv);return s0,L
 def rays(P,mask,c,ox,oy,k,op=.35):
     a=np.arctan2(P.V-oy,P.U-ox);P.put(c,mask*sm(.35,.95,np.cos(a*k)),op);P.H+=mask*np.cos(a*k)*.35
@@ -180,13 +124,6 @@ def pman(P):
     for x,w in((.125,.018),(.265,.022),(.405,.022),(.545,.021),(.680,.019),(.800,.016)):P.put('#15130f',sm(w,w*.55,np.abs(U-x-.10*(V+.01)**2-.02*V))*(sm(-.20,-.10,V) if x<.7 else 1))
     P.put('#0a0806',np.exp(-(((U-.135)/.016)**2+((V-.055)/.016)**2)**2));P.put('#ffffff',np.exp(-(((U-.130)/.005)**2+((V-.060)/.005)**2)))
 inflate('manini',MAN,lambda x,y:.062*np.sqrt(np.clip(1-((x-.42)/.46)**2-((y)/.215)**2,0,1))+.010*np.clip(1-np.abs(y)/.05,0,1)*(x>.6),(908,0,560,316),pman,n=32,L=150,s0=(0,55))
-IDOL=[(0,60),(3,56),(12,50),(20,40),(25,27),(31,15),(37,4),(46,-8),(62,-20),(84,-29),(112,-33),(140,-30),(112,-30),(86,-24),(66,-13),(54,1),(55,8),(63,17),(73,31),(80,44),(84,51),(92,49),(103,42),(100,57),(103,74),(92,65),(84,62),(80,70),(71,85),(61,99),(53,109),(48,100),(38,88),(28,79),(18,71),(8,65)]
-iq=lambda p:(np.array(p,float)-[0,60])/104*[1,-1]
-def pidol(P):
-    U,V=P.U,P.V;P.C[:]=hexc('#fbf7e6');P.put('#ffd92e',sm(.40,.62,U+.25*V),.95);P.put('#ffffff',sm(.42,.75,V))
-    P.put('#0d0b0c',P.mask(iq([(21,38),(27,22),(33,11),(40,18),(37,34),(35,52),(38,72),(46,92),(48,102),(36,89),(24,77),(20,58)]),.004));P.put('#0d0b0c',P.mask(iq([(55,14),(64,17),(73,31),(79,43),(78,70),(70,86),(60,101),(56,98),(62,82),(66,62),(64,40)]),.004));P.put('#ffd92e',P.mask(iq([(74,34),(81,45),(83,56),(80,69),(75,78),(77,60)]),.004))
-    P.put('#0d0b0c',P.mask(iq([(85,51),(104,41),(101,57),(104,75),(85,63)]),.003));P.put('#ffffff',P.line(iq([(103,42),(100,57),(103,74)]),.020,.003));P.put('#f08a1c',P.mask(iq([(6,53),(13,48),(16,53),(9,57)]),.003));P.put('#0d0b0c',P.mask(iq([(5,63),(14,66),(20,72),(14,70)]),.003));P.put('#0a0806',np.exp(-(((U-.225)/.022)**2+((V-.14)/.022)**2)**2));P.put('#ffffff',np.exp(-(((U-.219)/.006)**2+((V-.147)/.006)**2)))
-inflate('idol',IDOL,lambda x,y:.060*np.sqrt(np.clip(1-((x-.40)/.45)**2-((y-.02)/.46)**2,0,1))+.010*np.clip(1-np.abs(y+.03)/.06,0,1)*(x>.6),(1476,0,560,540),pidol,n=40,L=104,s0=(0,60))
 CHR=[(0,50),(8,43),(24,36),(42,33),(60,37),(74,44),(82,46),(92,40),(104,34),(97,50),(104,66),(92,60),(82,54),(74,58),(60,65),(42,68),(24,64),(8,57)]
 def pchr(P):
     U,V=P.U,P.V;P.C[:]=hexc('#f0b83a');P.put('#ffe9a0',sm(-.02,-.12,V),.8);P.put('#3f7fd8',sm(.03,.12,V),.85)

@@ -1,4 +1,4 @@
-"""Four sound effects timed to the animation, mixed under the narration, and a seamless reef ambience."""
+"""One sound effect per subject, timed to its animation and mixed under the narration, and a seamless reef ambience."""
 import numpy as np, soundfile as sf, subprocess, json
 from scipy.signal import butter,sosfilt,resample_poly,fftconvolve
 sr=44100;rng=np.random.default_rng(12);tau=2*np.pi
@@ -73,12 +73,81 @@ def honu(D):
         if rng.random()<.28:x=T(.13);put(o,bp(noise(len(x)),1500,5200)*np.hanning(len(x))*(.4+.6*slow(len(x),90)),t+.05,p,.16*g)
         t+=rng.exponential(.17)+.05 if t<3.2 else rng.exponential(.30)+.08
     return o
+def tone(d,fs,ks,at=.02):
+    x=T(d);return sum(a*np.sin(tau*f*x+rng.uniform(0,6)) for f,a in fs)*np.minimum(x/at,1)*np.exp(-x*ks)
+def swell(d,fs,up=.5):
+    """a soft chord that breathes in and out"""
+    x=T(d);e=np.interp(x/d,[0,up,1],[0,1,0])**1.5;return sum(a*np.sin(tau*f*x*(1+.0015*np.sin(tau*.7*x+i))+i*1.3) for i,(f,a) in enumerate(fs))*e
+def idol(D):
+    n=int(D*sr);o=np.zeros((n,2));put(o,sweep(1.6,160,620,210,1.,.45),.30,-.5,1.05);put(o,sweep(1.5,190,760,240,1.,.4),.85,.35,.8);put(o,sweep(1.4,220,560,200,.9,.5),1.5,.0,.6)
+    a=C['idol'][1]  # stone: a low slab struck far away, then grit
+    for t,f,g in((a-.15,82.,1.),(a+2.05,73.4,.85),(a+4.2,61.7,.9)):
+        put(o,ring(2.9,[(f,1.0,1.),(f*2.02,1.6,.55),(f*3.41,2.6,.35),(f*5.13,4.2,.20),(f*8.2,9.,.12)],.004)*np.minimum(T(2.9)*160,1),t,0,.75*g)
+        for _ in range(26):put(o,ring(.05,[(rng.uniform(700,2600),120,.7),(rng.uniform(2600,4800),200,.4)],.1),t+.03+rng.exponential(.28),rng.uniform(-.7,.7),rng.uniform(.03,.13)*g)
+    put(o,sweep(2.4,360,260,120,.9,.3),a+.4,-.75,.7);put(o,sweep(2.6,330,240,110,.9,.3),a+1.3,.75,.6)   # the other two leave
+    return o
+def tang(D):
+    n=int(D*sr);o=np.zeros((n,2))
+    for t,p,g in((.35,-.4,1.),(.9,.3,.8),(1.55,-.1,.6)):put(o,sweep(.75,320,1350,420,.8,.35),t,p,g)
+    a=C['tang'][1]-.5  # the light goes: everything slides down, then the night shift starts to snap
+    m=int(3.2*sr);x=np.arange(m)/sr;f=420*np.exp(-x*.62)+62;put(o,(np.sin(tau*np.cumsum(f)/sr)+.5*np.sin(tau*np.cumsum(f*1.498)/sr))*np.interp(x,[0,.7,2.2,3.2],[0,.8,.5,0]),a,0,.42);put(o,sweep(3.0,900,380,90,1.,.18),a,.1,.55)
+    t=a+1.0
+    while t<D-.4:
+        g=np.interp(t,[a+1.,a+2.6],[.25,1.]);x=T(.022);put(o,hp(noise(len(x)),1700)*np.exp(-x*420)+.5*np.sin(tau*rng.uniform(2300,4300)*x)*np.exp(-x*300),t,rng.uniform(-.95,.95),rng.uniform(.06,.34)*g);t+=rng.exponential(.052)
+    put(o,swell(5.4,[(110,.8),(164.8,.55),(220,.35),(329.6,.18)],.45),a+1.4,0,.26);put(o,swell(3.0,[(659.3,.5),(987.8,.35),(1318.5,.16)],.40),C['tang'][1]+2.9,-.1,.17)  # the pale line
+    return o
+def urchin(D):
+    n=int(D*sr);o=np.zeros((n,2));c0,c1=C['urchin'][0],C['urchin'][1];s,e=c0+.25,c1+4.9-c0+c0+.25-.25
+    # feet and spines on stone as it settles
+    for t in np.r_[.35,.62,.95,1.2,1.62,1.95,2.2]:put(o,ring(.07,[(rng.uniform(900,1500),90,.7),(rng.uniform(2100,3300),150,.5)],.05)+.4*thump(170,110,.07,40)[:int(.07*sr)],t+rng.uniform(-.05,.05),rng.uniform(-.6,-.1),rng.uniform(.35,.7))
+    # chalk: a dry scratch that follows the speed of the tip along its line, with the odd squeak
+    x=np.arange(int((e-s)*sr))/sr;q=x/(e-s);v=6*q*(1-q)/1.5;ph=(q*q*(3-2*q))*2.75*2*np.pi+.4;st=(.30+.70*np.abs(np.cos(ph)))*v**.8
+    g1=bp(noise(len(x)),1500,6200)*(.35+.9*slow(len(x),170))*(.55+.6*slow(len(x),46));g2=bp(noise(len(x)),420,1100)*(.4+.8*slow(len(x),60));sq=np.sin(tau*np.cumsum(2150+420*np.cos(ph)+90*slow(len(x),9))/sr)*np.clip(slow(len(x),5)-.72,0,1)*1.1
+    y=(g1*.85+g2*.55+sq*.5)*st;p=np.interp(q,[0,1],[-.5,.4]);k=int(s*sr);m=min(len(y),n-k);o[k:k+m]+=np.stack([y*np.sqrt((1-p)/2),y*np.sqrt((1+p)/2)],1)[:m]*1.25
+    t=s
+    while t<e:put(o,ring(.04,[(rng.uniform(1300,2600),160,.8)],.1),t,rng.uniform(-.5,.4),rng.uniform(.05,.16));t+=rng.exponential(.11)
+    return o
+def worm(D):
+    n=int(D*sr);o=np.zeros((n,2))
+    # a soft feathery shimmer as the crowns sift the water
+    for _ in range(150):t=rng.uniform(.25,3.4);put(o,ring(.10,[(rng.uniform(1700,4200),55,.6),(rng.uniform(4200,6800),90,.25)],.05)*np.minimum(T(.10)*90,1),t,rng.uniform(-.8,.8),rng.uniform(.03,.14)*np.interp(t,[.25,1.2,3.4],[.2,1.,.25]))
+    put(o,sweep(1.9,240,700,260,.9,.5),.35,-.2,.55);a=C['worm'][2]+.74
+    put(o,sweep(1.5,70,260,90,1.2,.55),a-.95,-.4,2.3);put(o,thump(70,38,1.1,4),a-.35,0,.9)          # something large goes over
+    for d,p,g in((0,0.,1.),(.05,.5,.8),(.11,-.55,.8)):                                                   # three quick pops
+        x=T(.09);f=np.interp(x,[0,.05,.09],[1650,360,220]);put(o,np.sin(tau*np.cumsum(f)/sr)*np.exp(-x*34)*np.minimum(x*900,1)+bp(noise(len(x)),900,5000)*np.exp(-x*85)*.8,a+d,p,2.1*g);put(o,ring(.09,[(1250,70,.8),(2750,110,.5)]),a+d+.085,p,.8*g)
+        for _ in range(5):x=T(rng.uniform(.04,.08));f=rng.uniform(420,900);put(o,np.sin(tau*f*(x+3.5*x*x))*np.exp(-x*55)*np.minimum(x*500,1),a+d+.12+rng.exponential(.18),p+rng.uniform(-.2,.2),.16*g)
+    for _ in range(60):t=a+2.45+rng.uniform(0,1.4);put(o,ring(.10,[(rng.uniform(1700,4200),55,.6)],.05)*np.minimum(T(.10)*90,1),t,rng.uniform(-.6,.6),rng.uniform(.02,.09))
+    return o
+def coral(D):
+    n=int(D*sr);o=np.zeros((n,2));put(o,sweep(1.3,180,520,200,1.,.5),.2,-.1,.7);t=1.2;P=[523.3,587.3,659.3,784.,880.,1046.5,1174.7,1318.5]
+    while t<6.2: # each polyp opens with a tiny wet click
+        d=np.interp(t,[1.2,2.6,4.4,6.2],[7,46,40,6]);x=T(.05);f=rng.uniform(900,2600);put(o,np.sin(tau*f*(x+5*x*x))*np.exp(-x*110)*np.minimum(x*900,1)+.35*hp(noise(len(x)),2500)*np.exp(-x*420),t,rng.uniform(-.9,.9),rng.uniform(.06,.30))
+        if rng.random()<.20:put(o,tone(.9,[(P[rng.integers(8)]*2,1.),(P[rng.integers(8)]*4,.25)],6.,.004),t,rng.uniform(-.7,.7),rng.uniform(.03,.08))
+        t+=rng.exponential(1/d)
+    put(o,swell(5.0,[(130.8,.7),(196.,.6),(261.6,.5),(329.6,.4),(392.,.32),(587.3,.18)],.36),C['coral'][2]-.6,0,.36)                 # light in the tissue
+    for _ in range(26):put(o,tone(1.2,[(P[rng.integers(8)]*2,1.),(P[rng.integers(8)]*3,.2)],4.5,.01),C['coral'][2]+rng.uniform(-.2,2.4),rng.uniform(-.8,.8),rng.uniform(.03,.09))
+    return o
+def lava(D):
+    n=int(D*sr);o=np.zeros((n,2));a,b=C['lava'][1],C['lava'][2];x=np.arange(n)/sr;h=np.interp(x,[.5,1.4,a-.7,a+1.7],[0,1,1,0])
+    for c in(0,1):o[:,c]+=(bp(noise(n),28,95)*1.5*(.6+.7*slow(n,2.2))+bp(noise(n),110,420)*.42*(.3+.9*slow(n,6)))*h+bp(noise(n),1800,6800)*.16*h*(.25+1.1*slow(n,3.1))**2
+    put(o,thump(62,28,2.6,2.2),.55,0,1.8)
+    t=.8
+    while t<a+1.6: # glugs of steam, and rock splitting as it chills
+        g=np.interp(t,[.8,1.5,a-.5,a+1.6],[.4,1.,1.,.25]);z=T(rng.uniform(.05,.13));f=rng.uniform(150,520);put(o,np.sin(tau*f*(z+2.6*z*z))*np.exp(-z*34)*np.minimum(z*400,1),t,rng.uniform(-.8,.8),rng.uniform(.15,.55)*g)
+        if rng.random()<.42:put(o,crunch(rng.uniform(.12,.42)*g),t+rng.uniform(0,.1),rng.uniform(-.8,.8))
+        t+=rng.exponential(.085)
+    for _ in range(34):t=a-.6+rng.beta(1.6,2.2)*4.2;put(o,ring(.22,[(rng.uniform(1500,3600),30,.7),(rng.uniform(3600,6400),55,.4)],.02),t,rng.uniform(-.9,.9),rng.uniform(.04,.16))
+    # the reef comes back: notes climb as colonies grow
+    P=[130.8,146.8,164.8,196.,220.,261.6,293.7,329.6,392.,440.,523.3,587.3,659.3,784.,880.,1046.5];s,e=a+1.2,b+4.0;t=s
+    while t<min(e,D-.7):
+        q=(t-s)/(e-s);i=int(np.clip(q*11+rng.normal()*1.3,0,15));put(o,tone(1.5,[(P[i],1.),(P[i]*2,.35),(P[i]*3.01,.12)],3.8,.006),t,rng.uniform(-.8,.8),rng.uniform(.10,.24)*(.55+.45*q));t+=rng.exponential(np.interp(q,[0,1],[.26,.10]))
+    put(o,swell(5.2,[(130.8,.7),(196.,.55),(261.6,.45),(392.,.28)],.62),b-.2,0,.30);return o
 def rmsdb(x):return 10*np.log10((x**2).mean()+1e-12)
-def enc(name,x,br):sf.write(f'tts/{name}_mix.wav',x,sr);subprocess.run(['ffmpeg','-y','-v','error','-i',f'tts/{name}_mix.wav','-c:a','libmp3lame','-b:a',br,f'{name}.mp3'],check=True)
-for f,lv,dk in((humu,.74,.68),(uhu,.78,.66),(shark,.72,.44),(honu,.72,.85)):
+def enc(name,x,br):sf.write(f'tts/{name}_mix.wav',x,sr);subprocess.run(['ffmpeg','-y','-v','error','-i',f'tts/{name}_mix.wav','-ar','32000','-c:a','libmp3lame','-b:a',br,f'{name}.mp3'],check=True)
+for f,lv,dk in((humu,.74,.68),(uhu,.78,.66),(shark,.72,.44),(honu,.72,.85),(idol,.62,.21),(tang,.66,.30),(urchin,.70,.25),(worm,.70,.27),(coral,.62,.23),(lava,.80,.38)):
     v,s=sf.read(f'tts/{f.__name__}.wav');v=resample_poly(v,147,80);v=hp(v,75);act=np.abs(v)>.02;v*=.14/np.sqrt((v[act]**2).mean());v=np.tanh(v*1.25)/1.25
     D=V0+len(v)/sr+1.5;m=verb(f(D),.28);m=np.stack([lp(m[:,c],7600) for c in(0,1)],1);n=len(m);m*=lv/np.abs(m[:int(3*sr)]).max();duck=env(n,[(0,1),(V0-.15,1),(V0+.35,dk),(D-1.4,dk),(D-.6,.6),(D,0)])[:,None];m=np.tanh(m*1.2)/1.2*duck
-    vs=np.zeros((n,2));i=int(V0*sr);vs[i:i+len(v)]=v[:,None]*.95;mix=m*.8+verb(vs,.05);pk=np.abs(mix).max();mix=np.tanh(mix*(1.25/pk))*.93;enc(f.__name__,mix,'96k');q=slice(i,i+len(v));print(f'{f.__name__:6s} dur {D:.2f}  voice {rmsdb(vs[q]):.1f} dB  bed under it {rmsdb((m*.8)[q]):.1f}  effect before it {rmsdb((m*.8)[int(.2*sr):i]):.1f}')
+    vs=np.zeros((n,2));i=int(V0*sr);vs[i:i+len(v)]=v[:,None]*.95;mix=m*.8+verb(vs,.05);pk=np.abs(mix).max();mix=np.tanh(mix*(1.25/pk))*.93;enc(f.__name__,mix,'72k');q=slice(i,i+len(v));print(f'{f.__name__:6s} dur {D:.2f}  voice {rmsdb(vs[q]):.1f} dB  bed under it {rmsdb((m*.8)[q]):.1f}  effect before it {rmsdb((m*.8)[int(.2*sr):i]):.1f}')
 # ---------- ambience: snapping shrimp, the wash of swell overhead, a humpback far away ----------
 N=24*sr;fq=np.fft.rfftfreq(N,1/sr);t=np.arange(N)/N*tau;o=np.zeros((N,2));far=np.zeros((N,2))
 def wrap(b,x,s,p,g):ix=(int(s*sr)+np.arange(len(x)))%N;np.add.at(b,ix,pan(x*g,p))

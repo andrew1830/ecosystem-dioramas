@@ -2,11 +2,11 @@
 import base64,json,subprocess,os
 b=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 subprocess.run('npx esbuild main.js --bundle --minify --format=iife --target=es2021 --outfile=out.js --log-level=error',shell=True,check=True)
-k=['humu','uhu','shark','honu'];S=json.load(open('script.json'))
+k=['humu','uhu','shark','honu','idol','tang','urchin','worm','coral','lava'];S=json.load(open('script.json'))
 dur={n:round(float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',n+'.mp3'])),2) for n in k}
 im=lambda p:f'data:image/{"jpeg" if p.endswith("jpg") else "webp"};base64,'+b(p)
 A=dict(scene=json.load(open('scene.json')),bin=b('scene.bin.gz'),audio={n:b(n+'.mp3') for n in k+['amb']},dur=dur,text=S['text'],cues=S['cues'])
-for n,p in dict(detail='detail.jpg',polyp='polyp.jpg',caustic='caustic.webp',puff='puff.webp',heroes='heroes.webp',fishes='fishes.webp',honuT='honu.webp').items():
+for n,p in dict(detail='detail.jpg',polyp='polyp.jpg',caustic='caustic.webp',puff='puff.webp',heroes='heroes.webp',heroes2='heroes2.webp',fishes='fishes.webp',honuT='honu.webp').items():
     if os.path.exists(p):A[n]=im(p)
 # Newsreader, plus only the few letters Hawaiian adds
 f='node_modules/@fontsource-variable/newsreader/files/newsreader-latin-'

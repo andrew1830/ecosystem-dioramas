@@ -80,14 +80,15 @@ if __name__=='__main__':
     # crusts that grow over the rock: colour here, bare rock and the ragged edge between them in the shader
     crev=sm(.12,-.05,z-.10)*(np.abs(x+1.0)<.56)*(np.abs(y-.64)<.24);up=N[:,1]
     cr=[('#c76f93',sm(-.02,.30,n5+n4*.2-.10*up)*.95),('#8f4f8a',sm(.02,.34,n2-n5*.6)*sm(.6,-.4,up)*.95),('#8b8650',sm(-.02,.32,n2+.24*up-n5*.3)*.80),('#d8632a',sm(.16,.32,nz(V,5.3,3,210.))*sm(.45,-.3,up)),('#5f86c4',sm(.14,.30,nz(V,2.7,3,310.)+.10*up)*sm(-.05,.35,up)*(y>.45)*(1-crev)),('#b3ab58',sm(.10,.26,nz(V,2.9,3,410.))*sm(-.2,.3,up)*(y>.3)),('#9b6a8c',crev*.85),('#e9dcc0',dust*.9)]
-    w=np.array([q for _,q in cr]);k=w**5+1e-9;C=np.einsum('ij,ik->jk',k/k.sum(0),np.array([hexc(h) for h,_ in cr]));cov=np.clip(w.max(0),0,1);C=C*(1+n4[:,None]*.25)
+    w=np.array([q for _,q in cr]);w=w*(1-.96*sm(.150,.085,np.hypot(np.maximum(np.abs(x+.985)-.185,0),z-.365))*(np.abs(y-.96)<.12)) # a bare shelf for the urchin to write on
+    k=w**5+1e-9;C=np.einsum('ij,ik->jk',k/k.sum(0),np.array([hexc(h) for h,_ in cr]));cov=np.clip(w.max(0),0,1);C=C*(1+n4[:,None]*.25)
     C=mix(C,mix(t('#d8c9a8'),t('#eadcbe'),sm(-.2,.2,n4)),sand);cov=np.maximum(cov,sand)
     # cut face: sand over limestone over basalt
     face=sm(1.895,1.915,R)*(np.abs(N[:,1])<.62);st=y+.035*np.sin(np.arctan2(z,x)*3+1)+.07*n1
     S=mix(t('#d8c49c'),t('#efe2c4'),.5+.5*np.sin(st*90+n4*4));L=mix(t('#a99a80'),t('#d9cdb4'),sm(-.2,.25,n2+n4*.5));L=mix(L,t('#7d7263'),sm(.10,.30,nz(V,7.,3,510.))*.8)
     pil=wz(V*np.array([1,1.5,1]),4.2,7.);B=mix(t('#37302d'),t('#6d5a4c'),sm(.55,.15,pil));B=mix(B,t('#8a4b30'),sm(.10,.30,n3)*.55);B=mix(B,t('#1d1918'),sm(.62,.75,pil))
     K=mix(B,L,sm(-.33,-.29,st));K=mix(K,S,sm(-.105,-.085,st));hi=sh>.12;fc=face*(1-((y>sh-.02)&(bd<.02)));C=mix(C,K,fc);cov=np.maximum(cov,fc)
-    pale=np.clip(.45+1.3*n3+.35*n1,0,1);kind=np.clip(sand+fc*sm(-.10,-.085,st)*(bd>0),0,1)
+    pale=np.clip(.45+1.3*n3+.35*n1,0,1);pale*=1-.95*sm(.17,.08,np.hypot(np.maximum(np.abs(x+.985)-.185,0),z-.350))*(np.abs(y-.96)<.12);kind=np.clip(sand+fc*sm(-.10,-.085,st)*(bd>0),0,1)
     pack('rock',V,N,np.clip(C,0,1),F,np.stack([kind,pale,cov,ao],1))
     # heights under the shark, and where the crevice's floor and roof are
     gx=np.linspace(-.7,1.9,66);gz=np.linspace(-.6,1.8,61);H=[[round(float(sandh(a,b)),4) for a in gx] for b in gz]
