@@ -3,5 +3,6 @@ __pycache__/
 *.blend*
 out.js
 _source/*/index.html
+_source/*/parts/
 _source/*/tts/*
 !_source/*/tts/.gitkeep

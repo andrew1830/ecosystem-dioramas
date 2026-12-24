@@ -6,6 +6,7 @@ Interactive 3D dioramas of ecosystems. Each one can be turned, zoomed and explor
 |---|---|
 | Hydrothermal Vent | `hydrothermal-vent/` |
 | Amazon Rainforest | `amazon-rainforest/` |
+| Hawaiian Coral Reef | `hawaiian-coral-reef/` |
 
 Live pages are in `/<slug>/index.html`. Each is one self-contained file. The source for each is here, in `_source/<slug>/`.
 
@@ -24,9 +25,11 @@ Copy the resulting `index.html` to `/<slug>/`.
 | File | What it does |
 |---|---|
 | `geo.py`, `noise.py` | Models the scene and bakes shading in Blender (`pip install bpy numba scikit-image opencv-python-headless`). Writes `scene.json` and `scene.bin.gz` |
-| `common.py`, `animals.py`, `plants.py` | Amazon only: shared modelling helpers, feathers and coat, leaves and flowers. `geo.py` runs them |
+| `common.py` | Amazon and reef: shared modelling helpers |
+| `animals.py`, `plants.py` | Amazon only: feathers and coat, leaves and flowers. `geo.py` runs them |
+| `corals.py`, `reef.py`, `fish.py`, `shark.py`, `turtle.py`, `pack.py` | Reef only, instead of `geo.py`: each models one part of the scene and paints its textures. Run them in this order after `tex.py`. `pack.py` joins the parts into `scene.json` and `scene.bin.gz` |
 | `tex.py` | Rock and smoke textures |
-| `voice.py` | Narration with Kokoro. Needs `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx releases, saved as `tts/kokoro.onnx` and `tts/voices.bin` |
+| `voice.py` | Narration with Kokoro. Needs `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx releases, saved as `tts/kokoro.onnx` and `tts/voices.bin`. For the reef it also writes `script.json`, the captions and the cue times that the animation follows |
 | `audio.py` | Sound effects, mixed with the narration into the MP3s |
 | `main.js` | Three.js scene, camera, audio and controls |
 | `shell.html` | Page layout and styling |
