@@ -33,12 +33,12 @@ Copy the resulting `index.html` to `/<slug>/`.
 | `voice.py` | Narration with Kokoro. Needs `kokoro-v1.0.onnx` and `voices-v1.0.bin` from the kokoro-onnx releases, saved as `tts/kokoro.onnx` and `tts/voices.bin`. For the reef it also writes `script.json`, the captions and the cue times that the animation follows. Name subjects to speak only those: `python3 voice.py worm lava` |
 | `audio.py` | Sound effects, mixed with the narration into the MP3s |
 | `main.js` | Three.js scene, camera, audio and controls |
-| `shell.html` | Page layout and styling |
+| `shell.html` | Page layout and styling. The scene fills the screen, and text and buttons scale with it |
 | `shot.py` | Renders still frames for checking the look |
 
 ## Add a diorama
 
-1. Copy an existing source folder to `_source/<new-slug>/`. Keep the camera, audio, controls and layout. Replace the models, textures, sounds and the `SUBJECTS` list. The reef's `main.js` and `shell.html` take any number of subjects.
+1. Copy an existing source folder to `_source/<new-slug>/`. Keep the camera, audio, controls and layout. Replace the models, textures, sounds and the `SUBJECTS` list. The reef's `main.js` and `shell.html` take any number of subjects. Set `COMP` in `main.js` to the part of the 4:5 opening view that the case takes up. The page uses it to fit the case around the title and menu at every screen size.
 2. Build and test it, then copy `index.html` to `/<new-slug>/`.
 3. Save an 800 x 1000 still as `/<new-slug>/cover.webp`.
 4. Add one `<a class="case">` block to `/index.html`, and a row to the table above.
