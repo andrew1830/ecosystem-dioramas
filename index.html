@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#c4b8a7">
+<meta name="apple-mobile-web-app-title" content="Dioramas">
+<title>Ecosystem Dioramas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap">
+<style>
+:root{--ink:#2a221a;--sub:#4f4336}
+*{box-sizing:border-box;margin:0}
+html{background:#b3a695}
+body{min-height:100vh;min-height:100dvh;color:var(--ink);font:400 18px/1.4 Newsreader,Georgia,serif;
+  background:radial-gradient(120% 90% at 40% 10%,#cbc0b0,#b3a695 60%,#9d907f) fixed;
+  padding:max(20px,env(safe-area-inset-top)) max(24px,env(safe-area-inset-right)) 64px max(24px,env(safe-area-inset-left))}
+main{max-width:1160px;margin:0 auto}
+.back{display:inline-block;padding:12px 12px 12px 0;color:var(--sub);text-decoration:none;font-size:17px}
+.back:hover{color:var(--ink)}
+h1{font-weight:400;font-size:clamp(38px,7vw,60px);line-height:1;letter-spacing:-.02em;margin:14px 0 12px;text-wrap:balance}
+.intro{max-width:34em;color:var(--sub);font-size:19px;text-wrap:pretty}
+.cases{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:52px 44px;margin-top:44px}
+.case{color:inherit;text-decoration:none;display:block;max-width:420px}
+.case img{display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover;background:#04090c;border-radius:2px;
+  box-shadow:0 0 0 1px #5d5143,0 0 0 8px #e4dac9,0 0 0 9px #8d806e,0 20px 44px -6px rgba(40,28,14,.5);transition:box-shadow .3s,transform .3s}
+.case:hover img{transform:translateY(-3px);box-shadow:0 0 0 1px #5d5143,0 0 0 8px #efe7d8,0 0 0 9px #8d806e,0 28px 54px -6px rgba(40,28,14,.58)}
+.case h2{font-weight:400;font-size:27px;line-height:1.1;letter-spacing:-.01em;margin:26px 0 4px}
+.case p{color:var(--sub);font-size:17px}
+a:focus-visible{outline:3px solid var(--ink);outline-offset:12px}
+.back:focus-visible{outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Ecosystem Dioramas</h1>
+  <p class="intro">Turn each case, move in close, and tap a subject to hear about it. Best with sound on.</p>
+  <div class="cases">
+    <a class="case" href="hydrothermal-vent/">
+      <img src="hydrothermal-vent/cover.webp" width="800" height="1000" alt="A black smoker chimney rising above red tube worms and a white crab">
+      <h2>Hydrothermal Vent</h2>
+      <p>East Pacific Rise, 2,500 meters down</p>
+    </a>
+  </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,7 @@
+node_modules/
+__pycache__/
+*.blend*
+out.js
+_source/*/index.html
+_source/*/tts/*
+!_source/*/tts/.gitkeep
