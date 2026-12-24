@@ -1,0 +1,141 @@
+{
+ "text": {
+  "dime": "This is not a dinosaur. Dimetrodon died out tens of millions of years before the first one. It is closer kin to you than to any reptile.",
+  "eryops": "Eryops could not chew. It thrust its head forward instead, forcing each catch back past rows of hooked teeth in the roof of its mouth.",
+  "diplo": "Diplocaulus curled up in mud burrows to wait out the dry season. It was not always safe there. Chewed bones show that Dimetrodon dug it up and ate it.",
+  "cala": "These trees are horsetails. Their trunks were hollow, and some stood over thirty feet tall. Their small cousins still grow beside streams today.",
+  "coelo": "Coelophysis was built light, with hollow bones. In 1998, one skull flew on a space shuttle, all the way to the Mir space station.",
+  "desma": "Desmatosuchus wore armor plates, and long spikes on its shoulders. It ate plants, and it was no dinosaur. Its closest living relatives are crocodiles.",
+  "placer": "Placerias may have weighed two tons. It tore up tough plants and roots with its beak. It may look like a reptile, but it sits on our side of the family tree.",
+  "arau": "These conifers stood nearly two hundred feet tall. Floods buried the fallen trunks, and minerals turned them to stone. Today, this is Arizona’s Petrified Forest.",
+  "brach": "Brachiosaurus may have needed hundreds of pounds of leaves a day. Pockets of air inside its neck bones kept that long reach light enough to lift.",
+  "stego": "Those spikes were weapons. One Allosaurus tail bone has a hole punched into it. A Stegosaurus spike fits the hole.",
+  "allo": "Allosaurus had a weak bite for its size, but its jaws could open almost eighty degrees. It may have swung its upper teeth down like an axe.",
+  "flora": "There is no grass here, and there are no flowers. Neither had appeared yet. Ferns, cycads and conifers fed some of the largest animals ever to walk the Earth.",
+  "spino": "Spinosaurus had a tail like a paddle. In water tests, a model of it pushed about eight times harder than the tails of dinosaurs that lived on land.",
+  "carch": "Carcharodontosaurus means shark-toothed lizard. Its teeth had saw edges, and grew six inches long. The skull alone was over five feet long.",
+  "alan": "Alanqa was a flying reptile, not a dinosaur. Its wings may have spanned twenty feet. It had no teeth, and probably hunted on foot, stalking small prey.",
+  "weich": "This is a fern. Weichselia grew like a small tree. Along these warm shores, it may have filled the place that mangroves fill today.",
+  "rex": "T. rex bit down with about eight thousand pounds of force. One Triceratops hip bone still carries nearly eighty of its tooth marks.",
+  "trice": "These horns were probably used on other Triceratops. Healed wounds on their frills sit just where a rival’s horns would strike. The frill may have been a shield.",
+  "anky": "The end of this tail is a club made of bone. In close relatives, a large club could swing hard enough to break bones. The target may have been a rival.",
+  "magn": "Flowers were newcomers to the age of dinosaurs. The ancestors of magnolias appeared before there were bees. Beetles may have carried their pollen instead."
+ },
+ "cues": {
+  "dime": [
+   0,
+   2.32,
+   7.27,
+   10.38
+  ],
+  "eryops": [
+   0,
+   1.95,
+   8.83
+  ],
+  "diplo": [
+   0,
+   4.64,
+   6.8,
+   10.64
+  ],
+  "cala": [
+   0,
+   2.53,
+   6.53,
+   10.14
+  ],
+  "coelo": [
+   0,
+   3.83,
+   10.53
+  ],
+  "desma": [
+   0,
+   4.61,
+   7.83,
+   11.05
+  ],
+  "placer": [
+   0,
+   3.02,
+   6.43,
+   10.86
+  ],
+  "arau": [
+   0,
+   3.69,
+   8.11,
+   11.51
+  ],
+  "brach": [
+   0,
+   4.54,
+   9.63
+  ],
+  "stego": [
+   0,
+   2.21,
+   6.16,
+   8.74
+  ],
+  "allo": [
+   0,
+   6.13,
+   9.31
+  ],
+  "flora": [
+   0,
+   3.31,
+   5.46,
+   11.17
+  ],
+  "spino": [
+   0,
+   3.19,
+   10.13
+  ],
+  "carch": [
+   0,
+   3.5,
+   7.31,
+   10.2
+  ],
+  "alan": [
+   0,
+   3.66,
+   6.54,
+   11.08
+  ],
+  "weich": [
+   0,
+   1.69,
+   4.64,
+   9.63
+  ],
+  "rex": [
+   0,
+   4.28,
+   8.99
+  ],
+  "trice": [
+   0,
+   4.01,
+   9.03,
+   10.94
+  ],
+  "anky": [
+   0,
+   3.4,
+   8.24,
+   10.33
+  ],
+  "magn": [
+   0,
+   3.6,
+   8.26,
+   11.09
+  ]
+ },
+ "ambLen": 16
+}

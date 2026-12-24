@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Five Prehistoric Worlds</title><meta name="robots" content="noindex"><meta name="description" content="An interactive 3D diorama of five prehistoric periods, with dinosaurs, a time slider and sound."><meta name="theme-color" content="#15110d">
+<style>
+@font-face{font-family:Newsreader;src:url(data:font/woff2;base64,%%F0%%) format("woff2");font-weight:200 800;font-style:normal}
+@font-face{font-family:Newsreader;src:url(data:font/woff2;base64,%%F1%%) format("woff2");font-weight:200 800;font-style:italic}
+/* everything is sized from --f, which grows with the screen */
+:root{--ivory:#f4ecdd;--ink:#2a221a;--edge:rgba(255,244,222,.30);--sub:rgba(246,239,226,.84);--shade:15,10,7;--f:clamp(15px,calc(9px + .35vw + .45vh),25px);--m:clamp(12px,calc(.9vw + .9vh),40px);
+--l:max(var(--m),env(safe-area-inset-left));--r:max(var(--m),env(safe-area-inset-right));--t:max(var(--m),env(safe-area-inset-top));--b:max(var(--m),env(safe-area-inset-bottom))}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#15110d;-webkit-tap-highlight-color:transparent}
+body{font-family:Newsreader,Georgia,serif;font-size:var(--f);color:var(--ivory);user-select:none;-webkit-user-select:none}
+#app{position:fixed;inset:0;height:100dvh;opacity:0;transition:opacity 1s}.ready #app{opacity:1}
+#stage{position:absolute;inset:0;overflow:hidden;background:#15110d}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}canvas:active{cursor:grabbing}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid #ffe3ae;outline-offset:2px}
+.glass{background:linear-gradient(160deg,rgba(255,246,228,.22),rgba(255,240,214,.08) 55%,rgba(255,240,214,.13));-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,250,238,.35),0 8px 24px rgba(0,0,0,.28)}
+header{position:absolute;left:0;right:0;top:0;padding:var(--t) var(--r) 0 var(--l);display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none;text-shadow:0 0 14px rgba(var(--shade),.7),0 1px 3px rgba(var(--shade),.5)}
+h1{font-weight:400;font-size:2.2em;line-height:1;letter-spacing:-.018em;text-wrap:balance}
+.back{display:block;width:max-content;margin:-12px 0 -4px;padding:12px 12px 12px 0;font-size:max(15px,.9em);line-height:1.2;color:var(--sub);text-decoration:none;pointer-events:auto}.back[hidden]{display:none}.back:hover{color:var(--ivory)}.back:focus-visible{outline:2px solid #ffe3ae}
+header p{margin-top:.45em;font-style:italic;font-size:1em;line-height:1.2;color:var(--sub);text-wrap:balance}
+.tools{flex:none;display:flex;gap:.5em;pointer-events:auto}.tools button{width:max(44px,2.6em);height:max(44px,2.6em);border-radius:50%;display:grid;place-items:center;transition:background .2s}.tools button[hidden]{display:none}.tools svg{width:max(19px,1.15em);height:max(19px,1.15em);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#audio .x{display:none}#audio[aria-pressed=true] .x{display:inline}#audio[aria-pressed=true] .w{display:none}#full .o{display:none}#full[aria-pressed=true] .o{display:inline}#full[aria-pressed=true] .i{display:none}
+footer{position:absolute;left:0;right:0;bottom:0;padding:0 var(--r) var(--b) var(--l);display:flex;flex-direction:column;align-items:center;gap:clamp(10px,.8em,20px);pointer-events:none}
+/* the menu fits any number of subjects: one centered row where there is room, else two, else a strip to swipe */
+nav{max-width:100%;border-radius:clamp(15px,1em,24px);padding:5px;pointer-events:auto}nav .row{display:grid;grid-template-columns:repeat(var(--n,4),1fr)}
+nav button{min-height:max(44px,2.4em);padding:4px 1em;border-radius:11px;font-size:1em;line-height:1.1;white-space:nowrap;transition:background .25s,color .25s}
+nav button.hov{background:rgba(255,244,222,.13)}nav button[aria-pressed=true]{background:#efe3cb;color:var(--ink);text-shadow:none}
+@media(min-width:1120px){.many nav .row{display:flex}.many nav button{flex:1 0 auto;padding:4px .85em}}
+#cap{align-self:flex-start;max-width:33em;opacity:0;visibility:hidden;transform:translateY(8px);text-shadow:0 1px 12px rgba(var(--shade),.8)}
+#cap.show{visibility:visible;animation:up .9s 1.9s forwards cubic-bezier(.2,.7,.2,1)}
+#cap h2{font-weight:400;font-size:1.65em;letter-spacing:-.01em;line-height:1.1;display:inline}#cap i{margin-left:.55em;color:var(--sub);font-size:1em}
+#cap p{margin-top:.4em;font-size:1.1em;line-height:1.36;text-wrap:pretty}
+@keyframes up{to{opacity:1;transform:none}}
+#stage::after,#stage::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.2s;pointer-events:none}.focus #stage::after,.focus #stage::before{opacity:1}
+#stage::after{background:linear-gradient(transparent 46%,rgba(var(--shade),.66) 70%,rgba(var(--shade),.88))}#stage::before{background:linear-gradient(rgba(var(--shade),.6),transparent 26%)}
+/* wide screens: the caption is a column to the left of the subject */
+@media(min-aspect-ratio:11/10) and (min-width:600px){#cap{max-width:min(23em,31vw)}#cap h2{display:block}#cap i{display:block;margin:.25em 0 0}
+#stage::after{background:radial-gradient(75% 105% at 0 88%,rgba(var(--shade),.88),rgba(var(--shade),.62) 45%,transparent 78%),linear-gradient(transparent 76%,rgba(var(--shade),.6))}}
+#marks{position:absolute;inset:0;overflow:hidden;pointer-events:none}.mark{position:absolute;left:-22px;top:-22px;width:44px;height:44px;pointer-events:none;transition:opacity .5s;display:grid;place-items:center}.mark::before{content:"";width:max(13px,.8em);height:max(13px,.8em);border-radius:50%;border:1.5px solid #fff3d8;background:rgba(255,243,216,.28);box-shadow:0 0 0 5px rgba(255,243,216,.12),0 0 14px rgba(0,0,0,.6);transition:transform .25s}.mark.hov::before{transform:scale(1.35)}.mark.off{opacity:0}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--sub);font-size:1.2em;font-style:italic;padding:32px;text-align:center;background:radial-gradient(90% 80% at 50% 44%,#3a2a1c,#15110d);transition:opacity .8s;pointer-events:none}.ready #load{opacity:0}
+/* narrow, or short and wide (a phone on its side): one slim row */
+@media(max-width:619px),(max-height:519px) and (max-width:1119px){h1{font-size:1.75em}#cap h2{font-size:1.4em}#cap p{font-size:1.05em;line-height:1.28;margin-top:.25em}nav{padding:4px}nav button{padding:4px .7em}
+.many nav .row{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:11px}.many nav .row::-webkit-scrollbar{display:none}.many nav button{flex:none;padding:2px 13px}
+.many nav .row.r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 46px),transparent)}.many nav .row.l{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 46px),transparent)}.many nav .row.l.r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 46px,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(90deg,transparent,#000 46px,#000 calc(100% - 46px),transparent)}}
+@media(max-width:619px){h1{font-size:min(1.75em,7vw)}nav{width:100%}nav .row{display:flex}nav button{flex:1 0 auto;padding:4px 2px;font-size:min(1em,3.85vw)}.many nav button{font-size:1em}}
+@media(max-height:519px) and (min-aspect-ratio:11/10){h1{font-size:1.5em}header p{font-size:.9em;margin-top:.25em}#cap{max-width:min(25em,34vw)}#cap h2{font-size:1.25em}#cap i{font-size:.9em;margin-top:.1em}#cap p{font-size:1em}}
+/* time: a rail with a mark for each period, set at its true distance in years */
+#panel{width:min(100%,46em);border-radius:clamp(15px,1em,24px);padding:.6em .35em .35em;pointer-events:auto}#time{padding:0 1.1em;position:relative}
+#now{display:flex;justify-content:space-between;align-items:baseline;gap:12px;line-height:1.15}#now b{font-weight:400;font-size:1.3em;letter-spacing:-.01em}#now>span{font-size:1em;color:var(--sub);font-variant-numeric:tabular-nums lining-nums;white-space:nowrap}
+#rail{position:relative;height:34px;--p:.607}#rail::before,#rail::after{content:"";position:absolute;left:0;top:16px;height:2px;border-radius:2px;background:currentColor;opacity:.32;right:0;pointer-events:none}#rail::after{right:auto;width:calc(var(--p)*100%);opacity:.9}
+#rail i{position:absolute;top:12px;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--tick,#6d5d45);border:1.5px solid currentColor;pointer-events:none;transition:background .3s}#rail i.on{background:currentColor}
+#range{-webkit-appearance:none;appearance:none;position:absolute;left:-15px;width:calc(100% + 30px);top:-5px;height:44px;margin:0;background:none;cursor:grab;touch-action:none;z-index:2}#range:active{cursor:grabbing}#range:focus-visible{outline:2px solid #ffe3ae;outline-offset:-4px;border-radius:12px}
+#range::-webkit-slider-runnable-track{height:44px;background:none}#range::-moz-range-track{height:44px;background:none}
+#range::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:7px;border-radius:50%;border:1px solid rgba(60,42,20,.45);background:radial-gradient(circle at 38% 30%,#fffaf0,#ead8b4 62%,#c9ae7d);box-shadow:0 2px 8px rgba(0,0,0,.45)}#range::-moz-range-thumb{width:30px;height:30px;border-radius:50%;border:1px solid rgba(60,42,20,.45);background:radial-gradient(circle at 38% 30%,#fffaf0,#ead8b4 62%,#c9ae7d);box-shadow:0 2px 8px rgba(0,0,0,.45)}
+#names{position:relative;height:1.3em;margin-top:-2px;font-size:max(13.5px,.88em);line-height:1.3;color:var(--sub)}#names span{position:absolute;transform:translateX(-50%);transition:color .3s}#names span:first-child{transform:none}#names span:last-child{transform:translateX(-100%)}#names .on{color:var(--ivory)}
+#nav{max-width:none;margin-top:.3em;padding:0;border-radius:0}nav .row{display:flex}nav .row[hidden]{display:none}nav button{flex:1 1 auto;padding:4px .5em}
+/* narrow */
+@media(max-width:619px){#panel{padding:8px 4px 4px}#time{padding:0 18px}#now b{font-size:1.18em}#now>span{font-size:.95em}#rail{height:30px;margin-top:-2px}#nav{margin-top:1px}nav button{padding:2px 3px;font-size:min(.95em,3.75vw)}}
+@media(max-width:399px){#place{min-height:2.4em}}
+/* a phone on its side: time and menu share one row */
+@media(max-height:519px) and (min-aspect-ratio:11/10){#panel{width:100%;display:flex;align-items:center;padding:3px 5px 3px 0}#time{flex:1 1 38%;min-width:0;padding:3px 20px 0}#names{display:none}#now{font-size:14px;gap:8px}#now b{font-size:1.1em}#now>span{font-size:.95em}#rail{height:27px;margin-top:-1px;top:-2px}#nav{flex:0 1 auto;margin:0}nav button{padding:3px 7px;font-size:14px}}
+@media(max-height:519px) and (max-width:719px) and (min-aspect-ratio:11/10){#now>span{font-size:0}#now>span #ma{font-size:14px}#now>span::after{content:" Ma";font-size:14px}nav button{padding:3px 5px;font-size:13.5px}}
+@media (prefers-reduced-motion:reduce){#cap.show{animation-duration:.2s}}
+</style></head><body>
+<div id="load"><p>Winding back 280 million years</p></div>
+<main id="app"><div id="stage"><canvas id="gl" tabindex="0" role="img" aria-label="Three-dimensional diorama that changes between five prehistoric periods, from the Early Permian with Dimetrodon to the Late Cretaceous with Tyrannosaurus and Triceratops. Drag to rotate, scroll or pinch to zoom."></canvas><div id="marks"></div></div>
+<header><div><a class="back" href="../" hidden>← All dioramas</a><h1>Five Prehistoric Worlds</h1><p id="place">Morrison Formation, Colorado</p></div>
+<div class="tools"><button type="button" id="audio" class="glass" aria-pressed="false" aria-label="Turn sound off"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5m0-5l-5 5"/></svg></button><button type="button" id="reset" class="glass" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.4-5.3M5 4.5v4h4"/></svg></button><button type="button" id="full" class="glass" aria-pressed="false" aria-label="Full screen"><svg viewBox="0 0 24 24"><path class="i" d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/><path class="o" d="M9 4.5V9H4.5M19.5 9H15V4.5M15 19.5V15h4.5M4.5 15H9v4.5"/></svg></button></div></header>
+<footer><div id="cap" aria-live="polite"><h2></h2><i></i><p></p></div>
+<div id="panel" class="glass"><div id="time"><p id="now"><b id="en">Late Jurassic</b><span><span id="ma">150</span> million years ago</span></p>
+<div id="rail"><input id="range" type="range" min="0" max="1" step="0.001" value="0.607" aria-label="Move through time"></div>
+<div id="names" aria-hidden="true"><span data-e="0" style="left:0">Permian</span><span data-e="1" style="left:30.4%">Triassic</span><span data-e="2" style="left:60.7%">Jurassic</span><span data-e="34" style="left:100%">Cretaceous</span></div></div>
+<nav id="nav" aria-label="Subjects"></nav></div></footer></main>
+<script>window.__ASSETS=%%A%%</script><script>%%JS%%</script></body></html>

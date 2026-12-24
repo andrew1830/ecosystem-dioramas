@@ -7,6 +7,7 @@ Interactive 3D dioramas of ecosystems. Each one can be turned, zoomed and explor
 | Hydrothermal Vent | `hydrothermal-vent/` |
 | Amazon Rainforest | `amazon-rainforest/` |
 | Hawaiian Coral Reef | `hawaiian-coral-reef/` |
+| Five Prehistoric Worlds | `prehistoric-worlds/` |
 
 Live pages are in `/<slug>/index.html`. Each is one self-contained file. The source for each is here, in `_source/<slug>/`.
 
@@ -35,6 +36,25 @@ Copy the resulting `index.html` to `/<slug>/`.
 | `main.js` | Three.js scene, camera, audio and controls |
 | `shell.html` | Page layout and styling. The scene fills the screen, and text and buttons scale with it |
 | `shot.py` | Renders still frames for checking the look |
+
+## Five Prehistoric Worlds
+
+This one works differently from the others: five scenes share one case, and a slider moves between them.
+
+| File | What it does |
+|---|---|
+| `kit.py` | Builds an animal from curves: blends them into one skin, meshes it, weights it to bones, bakes shading |
+| `theropod.py`, `b_rex.py`, `b_thero.py`, `b_quad.py`, `b_perm.py` | The fifteen animals. Name some to rebuild only those: `python3 b_quad.py stego` |
+| `plants.py` | Plants of each period, leaf by leaf |
+| `layout.json`, `land.py` | Where the animals stand, the five landscapes, their painted ground and every plant's place |
+| `pack.py` | Joins everything into `scene.json` and `scene.bin.gz` |
+| `voice.py`, `audio.py` | Narration, effects and one loop of air for each period |
+| `main1.js`, `main2.js`, `main3a.js`, `main3b.js`, `main4.js` | The page. `build.py` joins them in order |
+| `shot.py`, `test.py` | Stills and tests. `shot.py a:e2:1` shows a whole period, `b:t2.5:0` a moment between two, `c:16:5` a close-up |
+
+Order: `tex.py`, the `b_` files, `plants.py`, `land.py`, `pack.py`, `voice.py`, `audio.py`, `build.py`.
+
+In the shaders, `uFr` is the front that crosses the case: its direction, its position, and whether it is moving. Land blends between two height maps across it, plants grow behind it, and animals dissolve at it.
 
 ## Add a diorama
 
