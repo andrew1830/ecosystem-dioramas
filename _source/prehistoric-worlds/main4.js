@@ -95,6 +95,6 @@ window.__diorama={get box(){return box},comp:COMP,project,step,draw,resize,selec
  try{await build();buildHits();showEra(time.s);resize();new ResizeObserver(()=>{if(SW)layout()}).observe($('#panel'));step(.016);draw();document.body.classList.add('ready');requestAnimationFrame(tick);
   /* warm the other periods up in idle moments, so the first slide is smooth */
   (async()=>{for(const e of[3,1,4,0]){await new Promise(r=>setTimeout(r,350));EG[e].visible=true;try{await renderer.compileAsync(scene,cam)}catch{}EG[e].visible=VIS[e]}})()
- }catch(e){console.error(e);$('#load').innerHTML='<p>This piece needs WebGL 2. Try an up-to-date Chrome, Safari, Edge or Firefox.</p>'}})();
+ }catch(e){console.error(e);__fail()}})();
 /* the gallery link only makes sense on the site, not in a downloaded copy */
 if(location.protocol.startsWith('http'))$('.back').hidden=false;

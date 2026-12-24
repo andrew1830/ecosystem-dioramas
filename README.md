@@ -37,6 +37,12 @@ Copy the resulting `index.html` to `/<slug>/`.
 | `shell.html` | Page layout and styling. The scene fills the screen, and text and buttons scale with it |
 | `shot.py` | Renders still frames for checking the look |
 
+## Loading screen
+
+`shell.html` opens with a small animation and a progress bar, ahead of everything heavy, so they show within the first 20 KB. `build.py` splits the models, textures and sound into pieces of about 250 KB. Each piece calls `__part()` as it arrives and moves the bar. `__go()` then builds the scene.
+
+The page is too busy to run any script while it builds, so the animation uses only CSS `transform` and `opacity`, which browsers keep running regardless. Keep to those two when you change it. `__fail()` shows a message if WebGL 2 is missing or the scene fails to build, and a stalled download says so after 15 seconds.
+
 ## Five Prehistoric Worlds
 
 This one works differently from the others: five scenes share one case, and a slider moves between them.
@@ -58,7 +64,7 @@ In the shaders, `uFr` is the front that crosses the case: its direction, its pos
 
 ## Add a diorama
 
-1. Copy an existing source folder to `_source/<new-slug>/`. Keep the camera, audio, controls and layout. Replace the models, textures, sounds and the `SUBJECTS` list. The reef's `main.js` and `shell.html` take any number of subjects. Set `COMP` in `main.js` to the part of the 4:5 opening view that the case takes up. The page uses it to fit the case around the title and menu at every screen size.
+1. Copy an existing source folder to `_source/<new-slug>/`. Keep the camera, audio, controls and layout. Replace the models, textures, sounds, the `SUBJECTS` list and the loading animation (`.art` in `shell.html`). The reef's `main.js` and `shell.html` take any number of subjects. Set `COMP` in `main.js` to the part of the 4:5 opening view that the case takes up. The page uses it to fit the case around the title and menu at every screen size.
 2. Build and test it, then copy `index.html` to `/<new-slug>/`.
 3. Save an 800 x 1000 still as `/<new-slug>/cover.webp`.
 4. Add one `<a class="case">` block to `/index.html`, and a row to the table above.

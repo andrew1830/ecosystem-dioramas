@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Five Prehistoric Worlds</title><meta name="robots" content="noindex"><meta name="description" content="An interactive 3D diorama of five prehistoric periods, with dinosaurs, a time slider and sound."><meta name="theme-color" content="#15110d">
 <style>
-@font-face{font-family:Newsreader;src:url(data:font/woff2;base64,%%F0%%) format("woff2");font-weight:200 800;font-style:normal}
-@font-face{font-family:Newsreader;src:url(data:font/woff2;base64,%%F1%%) format("woff2");font-weight:200 800;font-style:italic}
 /* everything is sized from --f, which grows with the screen */
 :root{--ivory:#f4ecdd;--ink:#2a221a;--edge:rgba(255,244,222,.30);--sub:rgba(246,239,226,.84);--shade:15,10,7;--f:clamp(15px,calc(9px + .35vw + .45vh),25px);--m:clamp(12px,calc(.9vw + .9vh),40px);
 --l:max(var(--m),env(safe-area-inset-left));--r:max(var(--m),env(safe-area-inset-right));--t:max(var(--m),env(safe-area-inset-top));--b:max(var(--m),env(safe-area-inset-bottom))}
@@ -38,6 +36,13 @@ nav button.hov{background:rgba(255,244,222,.13)}nav button[aria-pressed=true]{ba
 #stage::after{background:radial-gradient(75% 105% at 0 88%,rgba(var(--shade),.88),rgba(var(--shade),.62) 45%,transparent 78%),linear-gradient(transparent 76%,rgba(var(--shade),.6))}}
 #marks{position:absolute;inset:0;overflow:hidden;pointer-events:none}.mark{position:absolute;left:-22px;top:-22px;width:44px;height:44px;pointer-events:none;transition:opacity .5s;display:grid;place-items:center}.mark::before{content:"";width:max(13px,.8em);height:max(13px,.8em);border-radius:50%;border:1.5px solid #fff3d8;background:rgba(255,243,216,.28);box-shadow:0 0 0 5px rgba(255,243,216,.12),0 0 14px rgba(0,0,0,.6);transition:transform .25s}.mark.hov::before{transform:scale(1.35)}.mark.off{opacity:0}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:var(--sub);font-size:1.2em;font-style:italic;padding:32px;text-align:center;background:radial-gradient(90% 80% at 50% 44%,#3a2a1c,#15110d);transition:opacity .8s;pointer-events:none}.ready #load{opacity:0}
+/* loading screen: only transform and opacity move, so it keeps going while the page is busy building the scene */
+.ld{display:grid;justify-items:center;gap:.9em}.art{position:relative;width:11em;height:8em}.art i,.art svg{position:absolute;display:block}.art i{will-change:transform,opacity}
+.bar{width:11em;max-width:62vw;height:4px;border-radius:2px;background:rgba(255,244,222,.17);overflow:hidden}.bar i{display:block;height:100%;border-radius:2px;background:#efe3cb;transform:translateX(-100%);transition:transform .45s ease-out;will-change:transform}
+.build .bar i{transition:transform 12s cubic-bezier(.08,.7,.3,1)}.ready .bar i{transform:none!important;transition:transform .25s}
+#pct{max-width:20em;text-wrap:balance;margin-top:-.25em;font-size:max(13px,.72em);font-style:normal;font-variant-numeric:tabular-nums;min-height:1.3em}
+.art{width:14em;height:6em}.ft{width:1.95em;animation:ft 4.8s linear infinite}@keyframes ft{0%{transform:scale(1.35);opacity:0}4%{transform:none;opacity:1}62%{transform:none;opacity:.8}84%,100%{transform:none;opacity:0}}
+@media (prefers-reduced-motion:reduce){.art *{animation-play-state:paused!important}.art{animation:calm 1.8s ease-in-out infinite alternate}@keyframes calm{from{opacity:.55}}}
 /* narrow, or short and wide (a phone on its side): one slim row */
 @media(max-width:619px),(max-height:519px) and (max-width:1119px){h1{font-size:1.75em}#cap h2{font-size:1.4em}#cap p{font-size:1.05em;line-height:1.28;margin-top:.25em}nav{padding:4px}nav button{padding:4px .7em}
 .many nav .row{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:11px}.many nav .row::-webkit-scrollbar{display:none}.many nav button{flex:none;padding:2px 13px}
@@ -62,7 +67,23 @@ nav button.hov{background:rgba(255,244,222,.13)}nav button[aria-pressed=true]{ba
 @media(max-height:519px) and (max-width:719px) and (min-aspect-ratio:11/10){#now>span{font-size:0}#now>span #ma{font-size:14px}#now>span::after{content:" Ma";font-size:14px}nav button{padding:3px 5px;font-size:13.5px}}
 @media (prefers-reduced-motion:reduce){#cap.show{animation-duration:.2s}}
 </style></head><body>
-<div id="load"><p>Winding back 280 million years</p></div>
+<div id="load" role="status"><div class="ld"><div class="art" aria-hidden="true"><svg width="0" height="0"><defs><g id="fp" fill="#e2bd86"><path transform="translate(20 31) rotate(0)" d="M-3.4 2C-4.5 -8.7 -4.3 -16.0 -2.7 -22.0L0 -29L2.7 -22.0C4.3 -16.0 4.5 -8.7 3.4 2z"/><path transform="translate(18.5 33) rotate(-46)" d="M-3.1 2C-4.1 -6.6 -3.9 -12.1 -2.4 -16.7L0 -22L2.4 -16.7C3.9 -12.1 4.1 -6.6 3.1 2z"/><path transform="translate(21.5 33) rotate(46)" d="M-3.1 2C-4.1 -6.6 -3.9 -12.1 -2.4 -16.7L0 -22L2.4 -16.7C3.9 -12.1 4.1 -6.6 3.1 2z"/><path d="M13 32c1-4 13-4 14 0 .6 3-1.500 5-2.500 7-1.200 3-2.500 4.500-4.500 4.500s-3.300-1.500-4.500-4.500c-1-2-3.100-4-2.500-7z"/></g></defs></svg><i class="ft" style="left:0.1em;top:1.95em;animation-delay:-4.8s"><svg viewBox="0 0 40 44" style="position:static;width:100%;transform:rotate(95deg)"><use href="#fp"/></svg></i><i class="ft" style="left:1.72em;top:3.43em;animation-delay:-4.38s"><svg viewBox="0 0 40 44" style="position:static;width:100%;transform:rotate(81deg)"><use href="#fp"/></svg></i><i class="ft" style="left:3.34em;top:1.71em;animation-delay:-3.96s"><svg viewBox="0 0 40 44" style="position:static;width:100%;transform:rotate(95deg)"><use href="#fp"/></svg></i><i class="ft" style="left:4.96em;top:3.19em;animation-delay:-3.54s"><svg viewBox="0 0 40 44" style="position:static;width:100%;transform:rotate(81deg)"><use href="#fp"/></svg></i><i class="ft" style="left:6.58em;top:1.47em;animation-delay:-3.12s"><svg viewBox="0 0 40 44" style="position:static;width:100%;transform:rotate(95deg)"><use href="#fp"/></svg></i><i class="ft" style="left:8.2em;top:2.95em;animation-delay:-2.7s"><svg viewBox="0 0 40 44" style="position:static;width:100%;transform:rotate(81deg)"><use href="#fp"/></svg></i><i class="ft" style="left:9.82em;top:1.23em;animation-delay:-2.28s"><svg viewBox="0 0 40 44" style="position:static;width:100%;transform:rotate(95deg)"><use href="#fp"/></svg></i><i class="ft" style="left:11.44em;top:2.71em;animation-delay:-1.86s"><svg viewBox="0 0 40 44" style="position:static;width:100%;transform:rotate(81deg)"><use href="#fp"/></svg></i></div><p>Winding back 280 million years</p><div class="bar" aria-hidden="true"><i></i></div><p id="pct" aria-hidden="true">Loading</p></div></div>
+<script>(()=>{const L=document.querySelector('#load'),bar=L.querySelector('.bar i'),pct=L.querySelector('#pct'),A=[];let going=false;
+const set=(f,t)=>{bar.style.transform=`translateX(${f*100-100}%)`;pct.textContent=t},say=t=>{if(!document.body.classList.contains('ready'))L.innerHTML='<p>'+t+'</p>'};let stall;
+const wait=()=>{clearTimeout(stall);stall=setTimeout(()=>{if(!going)pct.textContent='Still waiting for the download. If this stays put, reload the page.'},15000)};wait();
+/* the models and sound arrive in pieces, and each piece moves the bar */
+window.__part=(s,f)=>{A.push(s);document.currentScript.remove();wait();set(f,`Loading ${Math.round(f*100)}%`)};
+/* two frames' grace, so the last of the bar is on its way before the page gets busy */
+window.__go=run=>{going=true;L.classList.add('build');set(.99,'Building the scene');const go=()=>{window.__ASSETS=JSON.parse(A.join(''));A.length=0;run()};document.hidden?setTimeout(go):requestAnimationFrame(()=>requestAnimationFrame(go))};
+window.__fail=()=>{let gl;try{gl=document.createElement('canvas').getContext('webgl2')}catch{}
+ say(gl?'Something went wrong while building the scene. Reload the page to try again.':'This piece needs WebGL 2. Try an up-to-date Chrome, Safari, Edge or Firefox, with graphics acceleration on.')};
+addEventListener('error',__fail);
+addEventListener('DOMContentLoaded',()=>{if(!going)say('The download stopped partway. Reload the page to try again.')});
+L.addEventListener('transitionend',e=>{if(e.target===L)L.remove()})})()</script>
+<style>
+@font-face{font-family:Newsreader;src:url(data:font/woff2;base64,%%F0%%) format("woff2");font-weight:200 800;font-style:normal}
+@font-face{font-family:Newsreader;src:url(data:font/woff2;base64,%%F1%%) format("woff2");font-weight:200 800;font-style:italic}
+</style>
 <main id="app"><div id="stage"><canvas id="gl" tabindex="0" role="img" aria-label="Three-dimensional diorama that changes between five prehistoric periods, from the Early Permian with Dimetrodon to the Late Cretaceous with Tyrannosaurus and Triceratops. Drag to rotate, scroll or pinch to zoom."></canvas><div id="marks"></div></div>
 <header><div><a class="back" href="../" hidden>← All dioramas</a><h1>Five Prehistoric Worlds</h1><p id="place">Morrison Formation, Colorado</p></div>
 <div class="tools"><button type="button" id="audio" class="glass" aria-pressed="false" aria-label="Turn sound off"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5m0-5l-5 5"/></svg></button><button type="button" id="reset" class="glass" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.4-5.3M5 4.5v4h4"/></svg></button><button type="button" id="full" class="glass" aria-pressed="false" aria-label="Full screen"><svg viewBox="0 0 24 24"><path class="i" d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/><path class="o" d="M9 4.5V9H4.5M19.5 9H15V4.5M15 19.5V15h4.5M4.5 15H9v4.5"/></svg></button></div></header>
@@ -71,4 +92,5 @@ nav button.hov{background:rgba(255,244,222,.13)}nav button[aria-pressed=true]{ba
 <div id="rail"><input id="range" type="range" min="0" max="1" step="0.001" value="0.607" aria-label="Move through time"></div>
 <div id="names" aria-hidden="true"><span data-e="0" style="left:0">Permian</span><span data-e="1" style="left:30.4%">Triassic</span><span data-e="2" style="left:60.7%">Jurassic</span><span data-e="34" style="left:100%">Cretaceous</span></div></div>
 <nav id="nav" aria-label="Subjects"></nav></div></footer></main>
-<script>addEventListener('error',()=>{if(!document.body.classList.contains('ready'))document.querySelector('#load').innerHTML='<p>This piece needs WebGL 2. Try an up-to-date Chrome, Safari, Edge or Firefox, with graphics acceleration on.</p>'})</script><script>window.__ASSETS=%%A%%</script><script>%%JS%%</script></body></html>
+%%A%%
+<script>__go(()=>{%%JS%%})</script></body></html>

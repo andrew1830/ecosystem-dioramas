@@ -1,5 +1,5 @@
 """Bundles main.js, shell.html, the models, textures, fonts and sound into one index.html."""
-import base64,json,subprocess,os
+import base64,json,subprocess,re,os
 b=lambda p:base64.b64encode(open(p,'rb').read()).decode()
 subprocess.run('npx esbuild main.js --bundle --minify --format=iife --target=es2021 --outfile=out.js --log-level=error',shell=True,check=True)
 k=['humu','uhu','shark','honu','idol','tang','urchin','worm','coral','lava'];S=json.load(open('script.json'))
@@ -19,5 +19,10 @@ for s in('normal','italic'):
         for c in t['cmap'].tables:c.cmap={0x2BB:c.cmap[0x2018]} if 0x2018 in c.cmap else c.cmap
         t.flavor='woff2';t.save(f'oki-{s}.woff2')
 h=open('shell.html').read()
-for a,v in(('%%F0%%',b(f+'wght-normal.woff2')),('%%F1%%',b(f+'wght-italic.woff2')),('%%F2%%',b('mac-normal.woff2')),('%%F3%%',b('mac-italic.woff2')),('%%F4%%',b('oki-normal.woff2')),('%%F5%%',b('oki-italic.woff2')),('%%A%%',json.dumps(A,separators=(',',':'),ensure_ascii=False)),('%%JS%%',open('out.js').read().replace('</script','<\\/script'))):h=h.replace(a,v)
+# the assets go in as many small scripts, so the loading bar can follow the download; the last tenth of the bar is for building the scene
+def parts(A,size=250_000):
+    s=re.sub(r'(?<=[\[:,])(-?)Infinity(?=[,\]}])',r'\g<1>1e999',json.dumps(A,separators=(',',':'),ensure_ascii=False)) # JSON has no Infinity, but 1e999 reads back as it
+    json.loads(s,parse_constant=lambda c:1/0);n=range(0,len(s),size)
+    return '\n'.join('<script>__part(%s,%.3f)</script>'%(json.dumps(s[i:i+size]).replace('<','\\u003c'),.88*min(1,(i+size)/len(s))) for i in n)
+for a,v in(('%%F0%%',b(f+'wght-normal.woff2')),('%%F1%%',b(f+'wght-italic.woff2')),('%%F2%%',b('mac-normal.woff2')),('%%F3%%',b('mac-italic.woff2')),('%%F4%%',b('oki-normal.woff2')),('%%F5%%',b('oki-italic.woff2')),('%%A%%',parts(A)),('%%JS%%',open('out.js').read().replace('</script','<\\/script'))):h=h.replace(a,v)
 open('index.html','w').write(h);print('MB',round(len(h.encode())/1e6,2),dur)

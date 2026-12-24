@@ -1,8 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Hydrothermal Vent</title><meta name="robots" content="noindex"><meta name="description" content="An interactive 3D diorama of a deep-sea hydrothermal vent, with sound."><meta name="theme-color" content="#041016">
 <style>
-@font-face{font-family:Newsreader;src:url(data:font/woff2;base64,%%F0%%) format("woff2");font-weight:200 800;font-style:normal}
-@font-face{font-family:Newsreader;src:url(data:font/woff2;base64,%%F1%%) format("woff2");font-weight:200 800;font-style:italic}
 /* everything is sized from --f, which grows with the screen */
 :root{--ivory:#f4ecdd;--ink:#2a221a;--edge:rgba(255,244,222,.30);--sub:rgba(246,239,226,.84);--shade:3,9,12;--f:clamp(15px,calc(9px + .35vw + .45vh),25px);--m:clamp(12px,calc(.9vw + .9vh),40px);
 --l:max(var(--m),env(safe-area-inset-left));--r:max(var(--m),env(safe-area-inset-right));--t:max(var(--m),env(safe-area-inset-top));--b:max(var(--m),env(safe-area-inset-bottom))}
@@ -38,6 +36,15 @@ nav button.hov{background:rgba(255,244,222,.13)}nav button[aria-pressed=true]{ba
 #stage::after{background:radial-gradient(75% 105% at 0 88%,rgba(var(--shade),.88),rgba(var(--shade),.62) 45%,transparent 78%),linear-gradient(transparent 76%,rgba(var(--shade),.6))}}
 #marks{position:absolute;inset:0;overflow:hidden;pointer-events:none}.mark{position:absolute;left:-22px;top:-22px;width:44px;height:44px;pointer-events:none;transition:opacity .5s;display:grid;place-items:center}.mark::before{content:"";width:max(13px,.8em);height:max(13px,.8em);border-radius:50%;border:1.5px solid #fff3d8;background:rgba(255,243,216,.28);box-shadow:0 0 0 5px rgba(255,243,216,.12),0 0 14px rgba(0,0,0,.6);transition:transform .25s}.mark.hov::before{transform:scale(1.35)}.mark.off{opacity:0}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:var(--sub);font-size:1.2em;font-style:italic;padding:32px;text-align:center;background:radial-gradient(90% 80% at 50% 44%,#0a2a35,#041016);transition:opacity .8s;pointer-events:none}.ready #load{opacity:0}
+/* loading screen: only transform and opacity move, so it keeps going while the page is busy building the scene */
+.ld{display:grid;justify-items:center;gap:.9em}.art{position:relative;width:11em;height:8em}.art i,.art svg{position:absolute;display:block}.art i{will-change:transform,opacity}
+.bar{width:11em;max-width:62vw;height:4px;border-radius:2px;background:rgba(255,244,222,.17);overflow:hidden}.bar i{display:block;height:100%;border-radius:2px;background:#efe3cb;transform:translateX(-100%);transition:transform .45s ease-out;will-change:transform}
+.build .bar i{transition:transform 12s cubic-bezier(.08,.7,.3,1)}.ready .bar i{transform:none!important;transition:transform .25s}
+#pct{max-width:20em;text-wrap:balance;margin-top:-.25em;font-size:max(13px,.72em);font-style:normal;font-variant-numeric:tabular-nums;min-height:1.3em}
+.pf{left:4.1em;top:2.6em;width:2.6em;height:2.6em;background:radial-gradient(closest-side,rgba(186,212,217,.6),rgba(150,186,194,.42) 45%,rgba(130,168,178,0));animation:pf 4.4s linear infinite}
+@keyframes pf{0%{transform:translate(0,.4em) scale(.3);opacity:0}14%{opacity:.95}55%{opacity:.6}100%{transform:translate(var(--x),-3.6em) scale(2);opacity:0}}
+.gl{left:3.4em;top:2.4em;width:4em;height:3em;background:radial-gradient(closest-side,rgba(255,170,92,.6),rgba(255,140,70,0));animation:gl 1.7s ease-in-out infinite alternate}@keyframes gl{from{opacity:.45;transform:scale(.88)}}
+@media (prefers-reduced-motion:reduce){.art *{animation-play-state:paused!important}.art{animation:calm 1.8s ease-in-out infinite alternate}@keyframes calm{from{opacity:.55}}}
 /* narrow, or short and wide (a phone on its side): one slim row */
 @media(max-width:619px),(max-height:519px) and (max-width:1119px){h1{font-size:1.75em}#cap h2{font-size:1.4em}#cap p{font-size:1.05em;line-height:1.28;margin-top:.25em}nav{padding:4px}nav button{padding:4px .7em}
 .many nav .row{display:flex;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:11px}.many nav .row::-webkit-scrollbar{display:none}.many nav button{flex:none;padding:2px 13px}
@@ -46,9 +53,26 @@ nav button.hov{background:rgba(255,244,222,.13)}nav button[aria-pressed=true]{ba
 @media(max-height:519px) and (min-aspect-ratio:11/10){h1{font-size:1.5em}header p{font-size:.9em;margin-top:.25em}#cap{max-width:min(25em,34vw)}#cap h2{font-size:1.25em}#cap i{font-size:.9em;margin-top:.1em}#cap p{font-size:1em}}
 @media (prefers-reduced-motion:reduce){#cap.show{animation-duration:.2s}}
 </style></head><body>
-<div id="load"><p>Filling the case with seawater</p></div>
+<div id="load" role="status"><div class="ld"><div class="art" aria-hidden="true"><i class="gl"></i><i class="pf" style="--x:0.9em;--r:40deg;animation-delay:-0s"></i><i class="pf" style="--x:-0.5em;--r:-30deg;animation-delay:-0.74s"></i><i class="pf" style="--x:1.5em;--r:60deg;animation-delay:-1.48s"></i><i class="pf" style="--x:0.2em;--r:-50deg;animation-delay:-2.22s"></i><i class="pf" style="--x:1.9em;--r:30deg;animation-delay:-2.96s"></i><i class="pf" style="--x:-0.2em;--r:-60deg;animation-delay:-3.7s"></i><svg viewBox="0 0 220 160" style="inset:0;width:100%;height:100%"><defs><linearGradient id="lg" x1="0" x2="1"><stop offset="0" stop-color="#2f545c"/><stop offset=".45" stop-color="#17343c"/><stop offset="1" stop-color="#091c23"/></linearGradient></defs><path fill="url(#lg)" d="M88 160c-1-14 4-22 2-36-1-9 4-13 3-24-1-8 3-12 3-20l2-8 6 3 8-2 7 4c2 9-1 14 1 22 2 9 5 13 3 24-1 11 6 21 6 37z"/><path fill="url(#lg)" d="M62 160c0-10 4-14 3-24-1-8 2-12 2-20l7-3 7 4c1 9 0 13 2 20 3 8 3 14 4 23zM140 160c0-7 3-12 2-20l1-9 8-2 6 4c0 8 3 12 3 27z"/><path fill="url(#lg)" d="M28 160c9-4 15-10 28-10 10 0 13-6 24-5 14 1 20-3 33-1 12 1 15 6 29 5 13-1 18 2 26 4 9 2 14 4 22 7z"/><path fill="none" stroke="#ffb877" stroke-opacity=".8" stroke-width="2.4" stroke-linecap="round" d="M99 73.500l5 2.500 8-2 5 2.500"/><path fill="none" stroke="#ffb877" stroke-opacity=".4" stroke-width="1.600" stroke-linecap="round" d="M69 114.500l5-1.500 5 2.500"/></svg></div><p>Filling the case with seawater</p><div class="bar" aria-hidden="true"><i></i></div><p id="pct" aria-hidden="true">Loading</p></div></div>
+<script>(()=>{const L=document.querySelector('#load'),bar=L.querySelector('.bar i'),pct=L.querySelector('#pct'),A=[];let going=false;
+const set=(f,t)=>{bar.style.transform=`translateX(${f*100-100}%)`;pct.textContent=t},say=t=>{if(!document.body.classList.contains('ready'))L.innerHTML='<p>'+t+'</p>'};let stall;
+const wait=()=>{clearTimeout(stall);stall=setTimeout(()=>{if(!going)pct.textContent='Still waiting for the download. If this stays put, reload the page.'},15000)};wait();
+/* the models and sound arrive in pieces, and each piece moves the bar */
+window.__part=(s,f)=>{A.push(s);document.currentScript.remove();wait();set(f,`Loading ${Math.round(f*100)}%`)};
+/* two frames' grace, so the last of the bar is on its way before the page gets busy */
+window.__go=run=>{going=true;L.classList.add('build');set(.99,'Building the scene');const go=()=>{window.__ASSETS=JSON.parse(A.join(''));A.length=0;run()};document.hidden?setTimeout(go):requestAnimationFrame(()=>requestAnimationFrame(go))};
+window.__fail=()=>{let gl;try{gl=document.createElement('canvas').getContext('webgl2')}catch{}
+ say(gl?'Something went wrong while building the scene. Reload the page to try again.':'This piece needs WebGL 2. Try an up-to-date Chrome, Safari, Edge or Firefox, with graphics acceleration on.')};
+addEventListener('error',__fail);
+addEventListener('DOMContentLoaded',()=>{if(!going)say('The download stopped partway. Reload the page to try again.')});
+L.addEventListener('transitionend',e=>{if(e.target===L)L.remove()})})()</script>
+<style>
+@font-face{font-family:Newsreader;src:url(data:font/woff2;base64,%%F0%%) format("woff2");font-weight:200 800;font-style:normal}
+@font-face{font-family:Newsreader;src:url(data:font/woff2;base64,%%F1%%) format("woff2");font-weight:200 800;font-style:italic}
+</style>
 <main id="app"><div id="stage"><canvas id="gl" tabindex="0" role="img" aria-label="Three-dimensional diorama of a deep-sea hydrothermal vent. Drag to rotate, scroll or pinch to zoom."></canvas><div id="marks"></div></div>
 <header><div><a class="back" href="../" hidden>← All dioramas</a><h1>Hydrothermal Vent</h1><p>East Pacific Rise, 2,500 meters down</p></div>
 <div class="tools"><button type="button" id="audio" class="glass" aria-pressed="false" aria-label="Turn sound off"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5m0-5l-5 5"/></svg></button><button type="button" id="reset" class="glass" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.4-5.3M5 4.5v4h4"/></svg></button><button type="button" id="full" class="glass" aria-pressed="false" aria-label="Full screen"><svg viewBox="0 0 24 24"><path class="i" d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/><path class="o" d="M9 4.5V9H4.5M19.5 9H15V4.5M15 19.5V15h4.5M4.5 15H9v4.5"/></svg></button></div></header>
 <footer><div id="cap" aria-live="polite"><h2></h2><i></i><p></p></div><nav id="nav" class="glass" aria-label="Subjects"></nav></footer></main>
-<script>window.__ASSETS=%%A%%</script><script>%%JS%%</script></body></html>
+%%A%%
+<script>__go(()=>{%%JS%%})</script></body></html>

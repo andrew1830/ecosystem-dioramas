@@ -269,7 +269,7 @@ function tick(n){if(!run)return;requestAnimationFrame(tick);if(!last){last=n;ret
  if(raw<.25){acc+=raw;cnt++;if(cnt>=50){const a=acc/cnt;acc=cnt=0;if(a>.0245&&dpr>.85){dpr=Math.max(.85,dpr*.86)}}}}
 window.__diorama={get box(){return box},comp:COMP,step,draw,resize,select,reset,view,act,clock,audio,cam,U,stop(){run=false},setDpr(d){dpr=d},get focus(){return focus},info:()=>renderer.info.render,hit,pick,start(){if(!run){run=true;last=0;requestAnimationFrame(tick)}},SUBJECTS};
 (async()=>{try{await document.fonts.load('500 40px Newsreader');}catch{}
- try{await build();resize();step(.016);draw();document.body.classList.add('ready');requestAnimationFrame(tick)}catch(e){console.error(e);$('#load').innerHTML='<p>This piece needs WebGL 2. Try an up-to-date Chrome, Safari, Edge or Firefox.</p>'}})();
+ try{await build();resize();step(.016);draw();document.body.classList.add('ready');requestAnimationFrame(tick)}catch(e){console.error(e);__fail()}})();
 
 /* the gallery link only makes sense on the site, not in a downloaded copy */
 if(location.protocol.startsWith('http'))$('.back').hidden=false;
