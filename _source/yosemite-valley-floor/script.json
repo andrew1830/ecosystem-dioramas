@@ -1,0 +1,97 @@
+{
+ "text": {
+  "bear": "Most of Yosemite’s black bears are not black. About nine in ten are brown. Others are cinnamon, or even blond. All are one species.",
+  "deer": "A buck sheds his antlers each winter, then grows a new pair. They are living bone, fed by velvet. They can add a quarter inch a day.",
+  "wood": "This is a pantry. Acorn woodpeckers drill a hole for every acorn. One tree can hold fifty thousand, and a family may use it for generations.",
+  "jay": "That was not a hawk. It was this jay. Steller’s jays can copy the scream of a red-tailed hawk, a trick that may scare rivals away.",
+  "dipper": "This songbird hunts underwater. The dipper walks along the riverbed, picking insects from the stones. A clear third eyelid works like goggles.",
+  "trout": "Rainbow trout swam up the Merced as far as this valley. Waterfalls stopped them here. Most lakes above had no fish, until people brought them.",
+  "frog": "You know this call from the movies. Hollywood used local treefrogs, close kin of this one, for night scenes everywhere. So screen jungles say ribbit.",
+  "oak": "A black oak’s acorn takes two years to ripen. It starts one spring, waits out winter, and drops in its second fall. Bears, deer and woodpeckers are waiting.",
+  "pine": "This bark comes apart like a jigsaw puzzle. That is armor. When fire comes through, the pieces pop off, and carry the heat away from the ponderosa.",
+  "snow": "Look for green on this plant. There is none. The snow plant cannot live on sunlight. It takes its food from fungi, which get theirs from the roots of pines.",
+  "dog": "These petals are not petals. They are leaves, turned white. The real dogwood flowers are the tiny ones packed in the middle, thirty or more to a head.",
+  "dome": "Half Dome never lost half. About four fifths of that side may still be there. The rest split away along cracks in the granite, and left this wall.",
+  "falls": "Yosemite Falls drops 2,425 feet. It runs on melting snow. By August it is often a trickle, or dry."
+ },
+ "cues": {
+  "bear": [
+   0,
+   3.59,
+   6.29,
+   10.34
+  ],
+  "deer": [
+   0,
+   4.39,
+   7.41,
+   9.7
+  ],
+  "wood": [
+   0,
+   1.87,
+   5.64,
+   10.65
+  ],
+  "jay": [
+   0,
+   1.7,
+   3.57,
+   9.92
+  ],
+  "dipper": [
+   0,
+   2.73,
+   7.14,
+   9.96
+  ],
+  "trout": [
+   0,
+   3.88,
+   6.2,
+   9.88
+  ],
+  "frog": [
+   0,
+   2.46,
+   8.24,
+   10.57
+  ],
+  "oak": [
+   0,
+   3.59,
+   8.47,
+   11.17
+  ],
+  "pine": [
+   0,
+   3.48,
+   5.19,
+   10.63
+  ],
+  "snow": [
+   0,
+   3.08,
+   6.14,
+   10.51
+  ],
+  "dog": [
+   0,
+   2.39,
+   4.84,
+   10.53
+  ],
+  "dome": [
+   0,
+   2.61,
+   6.25,
+   10.35
+  ],
+  "falls": [
+   0,
+   5.17,
+   7.85,
+   10.88
+  ]
+ }
+}

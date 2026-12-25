@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Yosemite Valley Floor</title><meta name="robots" content="noindex"><meta name="description" content="An interactive 3D diorama of the floor of Yosemite Valley in late May, with sound."><meta name="theme-color" content="#0c1118">
+<style>
+/* everything is sized from --f, which grows with the screen */
+:root{--ivory:#f4ecdd;--ink:#2a221a;--edge:rgba(255,244,222,.30);--sub:rgba(246,239,226,.84);--shade:10,12,16;--f:clamp(15px,calc(9px + .35vw + .45vh),25px);--m:clamp(12px,calc(.9vw + .9vh),40px);
+--l:max(var(--m),env(safe-area-inset-left));--r:max(var(--m),env(safe-area-inset-right));--t:max(var(--m),env(safe-area-inset-top));--b:max(var(--m),env(safe-area-inset-bottom))}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#0c1118;-webkit-tap-highlight-color:transparent}
+body{font-family:Newsreader,Georgia,serif;font-size:var(--f);color:var(--ivory);user-select:none;-webkit-user-select:none}
+#app{position:fixed;inset:0;height:100dvh;opacity:0;transition:opacity 1s}.ready #app{opacity:1}
+#stage{position:absolute;inset:0;overflow:hidden;background:#0c1118}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab;outline:none}canvas:active{cursor:grabbing}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:2px solid #ffe3ae;outline-offset:2px}
+.glass{background:linear-gradient(160deg,rgba(255,246,228,.22),rgba(255,240,214,.08) 55%,rgba(255,240,214,.13));-webkit-backdrop-filter:blur(16px) saturate(1.3);backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--edge);box-shadow:inset 0 1px 0 rgba(255,250,238,.35),0 8px 24px rgba(0,0,0,.28)}
+header{position:absolute;left:0;right:0;top:0;padding:var(--t) var(--r) 0 var(--l);display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none;text-shadow:0 0 14px rgba(var(--shade),.7),0 1px 3px rgba(var(--shade),.5)}
+h1{font-weight:400;font-size:2.2em;line-height:1;letter-spacing:-.018em;text-wrap:balance}
+.back{display:block;width:max-content;margin:-12px 0 -4px;padding:12px 12px 12px 0;font-size:max(15px,.9em);line-height:1.2;color:var(--sub);text-decoration:none;pointer-events:auto}.back[hidden]{display:none}.back:hover{color:var(--ivory)}.back:focus-visible{outline:2px solid #ffe3ae}
+header p{margin-top:.45em;font-style:italic;font-size:1em;line-height:1.2;color:var(--sub);text-wrap:balance}
+.tools{flex:none;display:flex;gap:.5em;pointer-events:auto}.tools button{width:max(44px,2.6em);height:max(44px,2.6em);border-radius:50%;display:grid;place-items:center;transition:background .2s}.tools button[hidden]{display:none}.tools svg{width:max(19px,1.15em);height:max(19px,1.15em);fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#audio .x{display:none}#audio[aria-pressed=true] .x{display:inline}#audio[aria-pressed=true] .w{display:none}#full .o{display:none}#full[aria-pressed=true] .o{display:inline}#full[aria-pressed=true] .i{display:none}
+footer{position:absolute;left:0;right:0;bottom:0;padding:0 var(--r) var(--b) var(--l);display:flex;flex-direction:column;align-items:center;gap:clamp(10px,.8em,20px);pointer-events:none}
+/* the menu fits any number of subjects: one centered row where there is room, else two, else a strip to swipe */
+nav{max-width:100%;border-radius:clamp(15px,1em,24px);padding:5px;pointer-events:auto}nav .row{display:grid;grid-template-columns:repeat(var(--n,4),1fr)}
+nav button{min-height:max(44px,2.4em);padding:4px 1em;border-radius:11px;font-size:1em;line-height:1.1;white-space:nowrap;transition:background .25s,color .25s}
+nav button.hov{background:rgba(255,244,222,.13)}nav button[aria-pressed=true]{background:#efe3cb;color:var(--ink);text-shadow:none}
+.many nav .row{display:flex;flex-wrap:wrap;justify-content:center}.many nav button{flex:0 1 auto;padding:4px .85em}
+#cap{align-self:flex-start;max-width:33em;opacity:0;visibility:hidden;transform:translateY(8px);text-shadow:0 1px 12px rgba(var(--shade),.8)}
+#cap.show{visibility:visible;animation:up .9s 1.9s forwards cubic-bezier(.2,.7,.2,1)}
+#cap h2{font-weight:400;font-size:1.65em;letter-spacing:-.01em;line-height:1.1;display:inline}#cap i{margin-left:.55em;color:var(--sub);font-size:1em}
+#cap p{margin-top:.4em;font-size:1.1em;line-height:1.36;text-wrap:pretty}
+@keyframes up{to{opacity:1;transform:none}}
+#stage::after,#stage::before{content:"";position:absolute;inset:0;opacity:0;transition:opacity 1.2s;pointer-events:none}.focus #stage::after,.focus #stage::before{opacity:1}
+#stage::after{background:linear-gradient(transparent 46%,rgba(var(--shade),.66) 70%,rgba(var(--shade),.88))}#stage::before{background:linear-gradient(rgba(var(--shade),.6),transparent 26%)}
+/* wide screens: the caption is a column to the left of the subject */
+@media(min-aspect-ratio:11/10) and (min-width:600px){#cap{max-width:min(23em,31vw)}#cap h2{display:block}#cap i{display:block;margin:.25em 0 0}
+#stage::after{background:radial-gradient(75% 105% at 0 88%,rgba(var(--shade),.88),rgba(var(--shade),.62) 45%,transparent 78%),linear-gradient(transparent 76%,rgba(var(--shade),.6))}}
+#marks{position:absolute;inset:0;overflow:hidden;pointer-events:none}.mark{position:absolute;left:-22px;top:-22px;width:44px;height:44px;pointer-events:none;transition:opacity .5s;display:grid;place-items:center}.mark::before{content:"";width:max(13px,.8em);height:max(13px,.8em);border-radius:50%;border:1.5px solid #fff3d8;background:rgba(255,243,216,.28);box-shadow:0 0 0 5px rgba(255,243,216,.12),0 0 14px rgba(0,0,0,.6);transition:transform .25s}.mark.hov::before{transform:scale(1.35)}.mark.off{opacity:0}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--sub);font-size:1.2em;font-style:italic;padding:32px;text-align:center;background:radial-gradient(90% 80% at 50% 44%,#2a2c33,#0c1118);transition:opacity .8s;pointer-events:none}.ready #load{opacity:0}
+/* loading screen: only transform and opacity move, so it keeps going while the page is busy building the scene */
+.ld{display:grid;justify-items:center;gap:.9em}.art{position:relative;width:11em;height:8em}.art i,.art svg{position:absolute;display:block}.art i{will-change:transform,opacity}
+.bar{width:11em;max-width:62vw;height:4px;border-radius:2px;background:rgba(255,244,222,.17);overflow:hidden}.bar i{display:block;height:100%;border-radius:2px;background:#efe3cb;transform:translateX(-100%);transition:transform .45s ease-out;will-change:transform}
+.build .bar i{transition:transform 12s cubic-bezier(.08,.7,.3,1)}.ready .bar i{transform:none!important;transition:transform .25s}
+#pct{max-width:20em;text-wrap:balance;margin-top:-.25em;font-size:max(13px,.72em);font-style:normal;font-variant-numeric:tabular-nums;min-height:1.3em}
+.mt{border-radius:50%;background:#f0dfb8;animation:mt 5s linear infinite}@keyframes mt{0%{transform:none;opacity:0}15%,75%{opacity:.85}100%{transform:translate(-2.4em,var(--dy));opacity:0}}
+.fw{left:2.62em;top:1.95em;width:.34em;height:4.5em;overflow:hidden;border-radius:.1em .1em .2em .2em}.fl{left:0;top:-4.5em;width:100%;height:9em;background:repeating-linear-gradient(180deg,#f3f6f6 0 .5em,#c3d2d8 .8em,#eef3f4 1.1em 1.5em);animation:fl 1.1s linear infinite}@keyframes fl{to{transform:translateY(4.5em)}}
+.ms{top:5.6em;width:1.3em;height:.95em;border-radius:50%;background:radial-gradient(closest-side,rgba(240,245,246,.75),rgba(240,245,246,0));animation:ms 3.6s ease-out infinite}@keyframes ms{0%{transform:scale(.5);opacity:0}30%{opacity:.9}100%{transform:translate(.35em,-.7em) scale(1.5);opacity:0}}
+.tr{left:0;top:.9em;width:3.3em;height:3.8em;transform-origin:50% 100%;animation:tr 2.8s ease-in-out infinite alternate}@keyframes tr{from{transform:rotate(-1.3deg)}to{transform:rotate(1.6deg)}}
+@media (prefers-reduced-motion:reduce){.art *{animation-play-state:paused!important}.art{animation:calm 1.8s ease-in-out infinite alternate}@keyframes calm{from{opacity:.55}}}
+/* narrow, or short and wide (a phone on its side): one slim row */
+@media(max-width:619px),(max-height:519px) and (max-width:1119px){h1{font-size:1.75em}#cap h2{font-size:1.4em}#cap p{font-size:1.05em;line-height:1.28;margin-top:.25em}nav{padding:4px}nav button{padding:4px .7em}
+.many nav .row{display:flex;flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:11px}.many nav .row::-webkit-scrollbar{display:none}.many nav button{flex:none;padding:2px 13px}
+.many nav .row.r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 46px),transparent)}.many nav .row.l{-webkit-mask-image:linear-gradient(270deg,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(270deg,#000 calc(100% - 46px),transparent)}.many nav .row.l.r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 46px,#000 calc(100% - 46px),transparent);mask-image:linear-gradient(90deg,transparent,#000 46px,#000 calc(100% - 46px),transparent)}}
+@media(max-width:619px){h1{font-size:min(1.75em,7vw)}nav{width:100%}nav .row{display:flex}nav button{flex:1 0 auto;padding:4px 2px;font-size:min(1em,3.85vw)}.many nav button{font-size:1em}}
+@media(max-height:519px) and (min-aspect-ratio:11/10){h1{font-size:1.5em}header p{font-size:.9em;margin-top:.25em}#cap{max-width:min(25em,34vw)}#cap h2{font-size:1.25em}#cap i{font-size:.9em;margin-top:.1em}#cap p{font-size:1em}}
+@media (prefers-reduced-motion:reduce){#cap.show{animation-duration:.2s}}
+</style></head><body>
+<div id="load" role="status"><div class="ld"><div class="art" aria-hidden="true"><svg viewBox="0 0 220 160" style="inset:0;width:100%;height:100%"><circle cx="112" cy="46" r="15" fill="#e8b878" opacity=".75"/><path fill="#6f6a66" d="M16 128V52c3-9 9-13 16-15 9-4 16-2 24-5 10 0 14 6 24 8 8 4 11 12 13 22 3 12 5 24 8 34v32z"/><path fill="#56524f" d="M60 34c8 1 14 5 20 7 8 4 11 11 13 21 3 12 5 24 8 34v32H70c-4-30-3-62-10-94z"/><path fill="#8f877c" d="M128 128c-2-22 0-44 5-62 4-15 11-25 21-28 18-1 34 14 41 34 6 17 9 36 11 56z"/><path fill="#b3a796" d="M128 128c-2-22 0-44 5-62 4-15 11-25 21-28-4 22-6 52-5 90z"/></svg>
+<i class="fw"><i class="fl"></i></i><i class="ms" style="left:2.05em;animation-delay:-.2s"></i><i class="ms" style="left:2.35em;animation-delay:-1.4s"></i><i class="ms" style="left:1.8em;animation-delay:-2.5s"></i>
+<svg viewBox="0 0 220 160" style="inset:0;width:100%;height:100%"><path fill="#2f4031" d="M6 134l6-22 6 22zM86 134l7-27 7 27zM100 134l6-20 6 20zM112 134l8-30 8 30zM196 134l7-25 7 25z"/><path fill="#3c4a2c" d="M0 142c0-8 40-13 110-13s110 5 110 13-40 14-110 14S0 150 0 142z"/><path fill="#5f8f92" d="M100 131c8 5-6 8 2 13 6 4 4 8-4 12 14 1 32 0 42-1-6-6-18-9-24-14-4-4 0-7-6-10z"/><path fill="#7a4b2e" d="M27 142l3-104h5l3 104z"/></svg><i class="tr"><svg viewBox="0 0 70 80" style="inset:0;width:100%;height:100%"><path fill="#41562f" d="M35 0c7 9 14 14 20 22-5 0-7 0-10-1 7 9 15 13 21 22-6 1-9 0-13-1 5 8 10 12 15 20-21 8-45 8-66 0 5-8 11-12 15-20-4 1-8 2-13 1 6-9 14-13 21-22-3 1-6 1-10 1 6-8 14-13 20-22z"/></svg></i>
+<i class="mt" style="left:5.6em;top:3.1em;width:.12em;height:.12em;--dy:1.6em;animation-duration:5s"></i><i class="mt" style="left:7.4em;top:3.6em;width:.10em;height:.10em;--dy:1.9em;animation-duration:6s;animation-delay:-2s"></i><i class="mt" style="left:9.6em;top:2.6em;width:.13em;height:.13em;--dy:2.4em;animation-duration:5.6s;animation-delay:-3.6s"></i><i class="mt" style="left:8.6em;top:1.4em;width:.10em;height:.10em;--dy:2.8em;animation-duration:6.6s;animation-delay:-1s"></i></div><p>Waiting on the snowmelt</p><div class="bar" aria-hidden="true"><i></i></div><p id="pct" aria-hidden="true">Loading</p></div></div>
+<script>(()=>{const L=document.querySelector('#load'),bar=L.querySelector('.bar i'),pct=L.querySelector('#pct'),A=[];let going=false;
+const set=(f,t)=>{bar.style.transform=`translateX(${f*100-100}%)`;pct.textContent=t},say=t=>{if(!document.body.classList.contains('ready'))L.innerHTML='<p>'+t+'</p>'};let stall;
+const wait=()=>{clearTimeout(stall);stall=setTimeout(()=>{if(!going)pct.textContent='Still waiting for the download. If this stays put, reload the page.'},15000)};wait();
+/* the models and sound arrive in pieces, and each piece moves the bar */
+window.__part=(s,f)=>{A.push(s);document.currentScript.remove();wait();set(f,`Loading ${Math.round(f*100)}%`)};
+/* two frames' grace, so the last of the bar is on its way before the page gets busy */
+window.__go=run=>{going=true;L.classList.add('build');set(.99,'Building the scene');const go=()=>{window.__ASSETS=JSON.parse(A.join(''));A.length=0;run()};document.hidden?setTimeout(go):requestAnimationFrame(()=>requestAnimationFrame(go))};
+window.__fail=()=>{let gl;try{gl=document.createElement('canvas').getContext('webgl2')}catch{}
+ say(gl?'Something went wrong while building the scene. Reload the page to try again.':'This piece needs WebGL 2. Try an up-to-date Chrome, Safari, Edge or Firefox, with graphics acceleration on.')};
+addEventListener('error',__fail);
+addEventListener('DOMContentLoaded',()=>{if(!going)say('The download stopped partway. Reload the page to try again.')});
+L.addEventListener('transitionend',e=>{if(e.target===L)L.remove()})})()</script>
+<style>
+@font-face{font-family:Newsreader;src:url(data:font/woff2;base64,%%F0%%) format("woff2");font-weight:200 800;font-style:normal}
+@font-face{font-family:Newsreader;src:url(data:font/woff2;base64,%%F1%%) format("woff2");font-weight:200 800;font-style:italic}
+</style>
+<main id="app"><div id="stage"><canvas id="gl" tabindex="0" role="img" aria-label="Three-dimensional diorama of the floor of Yosemite Valley, with a black bear, a mule deer, an acorn woodpecker at its granary, a Steller’s jay, a dipper and a rainbow trout in the Merced River, a treefrog, a black oak, a ponderosa pine, snow plants and a dogwood, below Half Dome and Yosemite Falls. Drag to rotate, scroll or pinch to zoom."></canvas><div id="marks"></div></div>
+<header><div><a class="back" href="../" hidden>← All dioramas</a><h1>Yosemite Valley Floor</h1><p>Merced River, California, late May</p></div>
+<div class="tools"><button type="button" id="audio" class="glass" aria-pressed="false" aria-label="Turn sound off"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z"/><path class="w" d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/><path class="x" d="M16 9.5l5 5m0-5l-5 5"/></svg></button><button type="button" id="reset" class="glass" aria-label="Reset view"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.4-5.3M5 4.5v4h4"/></svg></button><button type="button" id="full" class="glass" aria-pressed="false" aria-label="Full screen"><svg viewBox="0 0 24 24"><path class="i" d="M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15"/><path class="o" d="M9 4.5V9H4.5M19.5 9H15V4.5M15 19.5V15h4.5M4.5 15H9v4.5"/></svg></button></div></header>
+<footer><div id="cap" aria-live="polite"><h2></h2><i></i><p></p></div><nav id="nav" class="glass" aria-label="Subjects"></nav></footer></main>
+%%A%%
+<script>__go(()=>{%%JS%%})</script></body></html>

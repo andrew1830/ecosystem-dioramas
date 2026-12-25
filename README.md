@@ -8,6 +8,7 @@ Interactive 3D dioramas of ecosystems. Each one can be turned, zoomed and explor
 | Amazon Rainforest | `amazon-rainforest/` |
 | Hawaiian Coral Reef | `hawaiian-coral-reef/` |
 | Five Prehistoric Worlds | `prehistoric-worlds/` |
+| Yosemite Valley Floor | `yosemite-valley-floor/` |
 
 Live pages are in `/<slug>/index.html`. Each is one self-contained file. The source for each is here, in `_source/<slug>/`.
 
@@ -61,6 +62,25 @@ This one works differently from the others: five scenes share one case, and a sl
 Order: `tex.py`, the `b_` files, `plants.py`, `land.py`, `pack.py`, `voice.py`, `audio.py`, `build.py`.
 
 In the shaders, `uFr` is the front that crosses the case: its direction, its position, and whether it is moving. Land blends between two height maps across it, plants grow behind it, and animals dissolve at it.
+
+## Yosemite Valley Floor
+
+Thirteen subjects, on the reef's camera, controls and layout.
+
+| File | What it does |
+|---|---|
+| `land.py` | The valley as one solid: cliffs, Half Dome, talus, meadow and the river cut through to the rim. Also the slab that split off Half Dome |
+| `trees.py` | Every plant, the granary snag and its acorns, and where each one stands |
+| `mammals.py` | The bear and the deer, built with `kit.py` and weighted to bones. `python3 preview.py bear` gives a quick look |
+| `birds.py` | Jay, woodpecker and dipper, feather by feather, and the antlers |
+| `creatures.py` | Treefrog and trout |
+| `marks.py` | Measures the ground where things touch it, for the page |
+| `m1.js` to `m4.js` | The page. `build.py` joins them into `main.js`, so edit the parts |
+| `view.py`, `close.py`, `sheet.sh`, `cover.py` | Checking tools and the gallery cover |
+
+Order: `tex.py`, `trees.py`, `land.py`, `trees.py` again if the ground changed, `mammals.py`, `birds.py`, `creatures.py`, `marks.py`, `pack.py`, `voice.py`, `audio.py`, `build.py`.
+
+Fur is not in the file. The page grows it from the skin when it loads, one blade per hair, and phones get fewer.
 
 ## Add a diorama
 
